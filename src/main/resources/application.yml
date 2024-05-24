@@ -1,0 +1,22 @@
+server:
+  port: 8080
+  error:
+    include-message: always
+
+spring:
+  datasource:
+    url: jdbc:postgresql://localhost:5432/postgres
+    username: postgres
+    password: root
+
+  jpa:
+    open-in-view: false
+    properties:
+      hibernate:
+        default_schema: bottle_up_test
+        dialect: org.hibernate.dialect.PostgreSQLDialect
+
+security:
+  jwt:
+    token:
+      secret-key: ed8d722ff711d8e2da7fcd0187b04ae3547138797851080913aac3c5045bf9ba
