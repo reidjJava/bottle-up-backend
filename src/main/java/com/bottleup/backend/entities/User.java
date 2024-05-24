@@ -3,6 +3,8 @@ package com.bottleup.backend.entities;
 import jakarta.persistence.*;
 import lombok.*;
 
+import java.util.Date;
+
 @Getter
 @Setter
 @Builder
@@ -34,4 +36,7 @@ public class User {
 
     @Column(name = "following_code", length = 8)
     private String followingCode;
+
+    @Column(name = "registration_date", nullable = false)
+    private Date registrationDate;
 }

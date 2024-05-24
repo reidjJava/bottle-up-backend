@@ -8,7 +8,7 @@ import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;
 import org.mapstruct.ReportingPolicy;
 
-@Mapper
+@Mapper(componentModel="spring")
 public interface UserMapper {
 
     @BeanMapping(unmappedTargetPolicy = ReportingPolicy.IGNORE)

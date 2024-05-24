@@ -10,13 +10,32 @@ spring:
     password: root
 
   jpa:
-    open-in-view: false
-    properties:
-      hibernate:
-        default_schema: bottle_up_test
-        dialect: org.hibernate.dialect.PostgreSQLDialect
+    hibernate:
+      ddl-auto: create
+
+#  jpa:
+#    open-in-view: false
+#    properties:
+#      hibernate:
+#        default_schema: bottle_up_test
+#        dialect: org.hibernate.dialect.PostgreSQLDialect
+
+#  sql:
+#    init:
+#      mode: never
+##      data-locations: classpath:data.sql
+##      schema-locations: classpath:schema.sql
 
 security:
   jwt:
     token:
-      secret-key: ed8d722ff711d8e2da7fcd0187b04ae3547138797851080913aac3c5045bf9ba
+      secret-key: 3052af968f918dc426bae8bd7b44c10b7f27dac26c5825b6149c674b8c99d81b
+
+cors:
+  max-age: 20d
+  allowed-hosts:
+    prod: https://127.0.0.1
+
+user-flow:
+  user-claim: telegramId
+  token-duration: 60d

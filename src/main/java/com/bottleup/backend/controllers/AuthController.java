@@ -19,7 +19,7 @@ import java.net.URI;
 public class AuthController {
 
     public static final String IP_HEADER = "CF-Connecting-IP";
-    private static final String COUNTY_HEADER = "CF-IPCounty";
+    private static final String COUNTRY_HEADER = "CF-IPCountry";
 
     private final UserService userService;
 
@@ -32,7 +32,7 @@ public class AuthController {
     public ResponseEntity<UserDto> register(
             @RequestBody SignUpDto signUpDto,
             @RequestHeader(value = IP_HEADER, required = false) String ip,
-            @RequestHeader(value = COUNTY_HEADER, required = false) String countyCode,
+            @RequestHeader(value = COUNTRY_HEADER, required = false) String countyCode,
             HttpServletRequest request
     ) {
         String remoteIp = ip == null ? request.getRemoteAddr() : ip;

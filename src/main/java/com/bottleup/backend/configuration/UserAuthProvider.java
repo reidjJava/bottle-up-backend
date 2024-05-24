@@ -48,7 +48,7 @@ public class UserAuthProvider {
                 .withIssuer(dto.getLogin())
                 .withIssuedAt(now)
                 .withExpiresAt(expirationDate)
-                .withClaim(userFlowProperties.getUserClaim(), dto.getName())
+                .withClaim(userFlowProperties.getUserClaim(), dto.getId())
                 .sign(signingAlgorithm);
     }
 

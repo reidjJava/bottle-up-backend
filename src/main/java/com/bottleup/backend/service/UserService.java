@@ -14,6 +14,7 @@ import org.jetbrains.annotations.NotNull;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 
+import java.util.Date;
 import java.util.Optional;
 
 @Slf4j
@@ -70,6 +71,7 @@ public class UserService {
         }
 
         user.setIp(ip);
+        user.setRegistrationDate(new Date(System.currentTimeMillis()));
         user.setCountryCode(countryCode);
     }
 }
