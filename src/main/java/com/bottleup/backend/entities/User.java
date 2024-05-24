@@ -25,4 +25,13 @@ public class User {
 
     @Column
     private String login;
+
+    @Column
+    private String ip;
+
+    @Column(name = "country_code")
+    private String countryCode;
+
+    @Column(name = "following_code", length = 8)
+    private String followingCode;
 }

@@ -33,15 +33,16 @@ public class UserService {
         return userDto;
     }
 
-    public UserDto register(SignUpDto signUpDto) {
+    public UserDto register(SignUpDto signUpDto, String ip, String countryCode) {
         Optional<User> dbUser = userRepository.findByTelegramId(signUpDto.telegramId());
         if (dbUser.isPresent()) {
             throw new WebAppException("User already exists", HttpStatus.BAD_REQUEST);
         }
 
         User user = userMapper.signUpToUser(signUpDto);
-//        executeCommonRegistrationLogic(user, signUpDto.captchaToken(), ip, countryCode,
-//                signUpDto.followingCode(), signUpDto.keitaroCode());
+        executeCommonRegistrationLogic(user, ip, countryCode, signUpDto.followingCode());
+
+        log.info("create user request with ip '{}'", user.getIp());
 
         User savedUser = userRepository.save(user);
 
@@ -58,41 +59,17 @@ public class UserService {
                 .orElseThrow(() -> new WebAppException("Unknown user", HttpStatus.BAD_REQUEST));
     }
 
-//    private void executeCommonRegistrationLogic(
-//            User user,
-//            @Nullable String captchaToken,
-//            String ip,
-//            String countryCode,
-//            String followingCode,
-//            String keitaroCode
-//    ) {
-//        if (!reCaptchaValidator.check(captchaToken, ip)) {
-//            throw new WebAppException("Invalid captcha token", HttpStatus.BAD_REQUEST);
-//        }
-//
-//        var hash = StringUtils.hash(user.getLogin());
-//        if (userRepository.findByLogin(hash).isPresent()) {
-//            throw new WebAppException("Use another email to register, hash check failed", HttpStatus.CONFLICT);
-//        }
-//
-//        int twinkCount = userRepository.countByIpAndIpNotLike(ip, LOCAL_IP_LIKE);
-//        if (twinkCount >= userFlowProperties.getMaxTwinksCount()) {
-//            throw new WebAppException("Too much accounts amount for ip", HttpStatus.FORBIDDEN);
-//        }
-//
-//        if (followingCode != null && !followingCode.isEmpty()) {
-//            user.setFollowingCode(followingCode);
-//        }
-//
-//        if (keitaroCode != null && !keitaroCode.isEmpty()) {
-//            user.setKeitaroCode(keitaroCode);
-//            keitaroGateway.send(keitaroCode, KeitaroGateway.Tid.REGISTRATION, null);
-//        }
-//
-//        user.setIp(ip);
-//        user.setTokenBalance(0f);
-//        user.setCountryCode(countryCode);
-//        user.setRegistrationDate(new Date(System.currentTimeMillis()));
-//        user.setInvitationCode(StringUtils.createInvitationCode(user.getLogin()));
-//    }
+    private void executeCommonRegistrationLogic(
+            User user,
+            String ip,
+            String countryCode,
+            String followingCode
+    ) {
+        if (followingCode != null && !followingCode.isEmpty()) {
+            user.setFollowingCode(followingCode);
+        }
+
+        user.setIp(ip);
+        user.setCountryCode(countryCode);
+    }
 }

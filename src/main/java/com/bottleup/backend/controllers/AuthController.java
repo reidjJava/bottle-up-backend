@@ -9,6 +9,7 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestHeader;
 import org.springframework.web.bind.annotation.RestController;
 
 import java.net.URI;
@@ -16,6 +17,9 @@ import java.net.URI;
 @RestController
 @RequiredArgsConstructor
 public class AuthController {
+
+    public static final String IP_HEADER = "CF-Connecting-IP";
+    private static final String COUNTY_HEADER = "CF-IPCounty";
 
     private final UserService userService;
 
@@ -25,8 +29,14 @@ public class AuthController {
     }
 
     @PostMapping("/register")
-    public ResponseEntity<UserDto> register(@RequestBody SignUpDto signUpDto) {
-        UserDto user = userService.register(signUpDto);
+    public ResponseEntity<UserDto> register(
+            @RequestBody SignUpDto signUpDto,
+            @RequestHeader(value = IP_HEADER, required = false) String ip,
+            @RequestHeader(value = COUNTY_HEADER, required = false) String countyCode,
+            HttpServletRequest request
+    ) {
+        String remoteIp = ip == null ? request.getRemoteAddr() : ip;
+        UserDto user = userService.register(signUpDto, remoteIp, countyCode);
         return ResponseEntity.created(URI.create("/users/" + user.getId())).body(user);
     }
 }
