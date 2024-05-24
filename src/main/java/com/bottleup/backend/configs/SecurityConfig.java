@@ -1,6 +1,5 @@
 package com.bottleup.backend.configs;
 
-import com.bottleup.backend.configuration.UserAuthProvider;
 import lombok.RequiredArgsConstructor;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;

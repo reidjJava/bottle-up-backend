@@ -1,6 +1,6 @@
 package com.bottleup.backend.service;
 
-import com.bottleup.backend.configuration.UserAuthProvider;
+import com.bottleup.backend.configs.UserAuthProvider;
 import com.bottleup.backend.dto.user.SignUpDto;
 import com.bottleup.backend.dto.user.UserCredentialsDto;
 import com.bottleup.backend.dto.user.UserDto;
@@ -35,12 +35,14 @@ public class UserService {
     }
 
     public UserDto register(SignUpDto signUpDto, String ip, String countryCode) {
+        System.out.println(signUpDto.telegramId());
         Optional<User> dbUser = userRepository.findByTelegramId(signUpDto.telegramId());
         if (dbUser.isPresent()) {
             throw new WebAppException("User already exists", HttpStatus.BAD_REQUEST);
         }
 
         User user = userMapper.signUpToUser(signUpDto);
+        System.out.println(user.getTelegramId());
         executeCommonRegistrationLogic(user, ip, countryCode, signUpDto.followingCode());
 
         log.info("create user request with ip '{}'", user.getIp());
@@ -67,6 +69,7 @@ public class UserService {
             String followingCode
     ) {
         if (followingCode != null && !followingCode.isEmpty()) {
+            System.out.println(123);
             user.setFollowingCode(followingCode);
         }
 

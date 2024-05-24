@@ -1,9 +1,9 @@
 package com.bottleup.backend.dto.user;
 
+import com.fasterxml.jackson.annotation.JsonProperty;
 import com.fasterxml.jackson.databind.PropertyNamingStrategies;
 import com.fasterxml.jackson.databind.annotation.JsonNaming;
 import lombok.Builder;
 
 @Builder
-@JsonNaming(PropertyNamingStrategies.SnakeCaseStrategy.class)
-public record UserCredentialsDto(Long telegramId) { }
+public record UserCredentialsDto(@JsonProperty("telegram_id") Long telegramId) { }

@@ -1,5 +1,6 @@
 package com.bottleup.backend.dto.user;
 
+import com.fasterxml.jackson.annotation.JsonProperty;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
@@ -13,6 +14,6 @@ public class UserDto {
     private Long id;
     private String login;
     private String name;
-    private Long telegramId;
+    @JsonProperty("telegram_id") private Long telegramId;
     private String token;
 }

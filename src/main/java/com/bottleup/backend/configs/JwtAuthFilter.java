@@ -1,7 +1,6 @@
 package com.bottleup.backend.configs;
 
 import com.auth0.jwt.exceptions.TokenExpiredException;
-import com.bottleup.backend.configuration.UserAuthProvider;
 import com.bottleup.backend.exception.WebAppException;
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;

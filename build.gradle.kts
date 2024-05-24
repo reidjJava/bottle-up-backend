@@ -21,11 +21,13 @@ dependencies {
 	implementation("org.springframework.boot:spring-boot-starter-data-jpa")
 
 	implementation("org.postgresql:postgresql:42.7.0")
-	implementation("org.mapstruct:mapstruct:1.5.5.Final")
 	implementation("org.jetbrains:annotations:15.0")
 	implementation("com.auth0:java-jwt:4.4.0")
 	implementation("com.amazonaws:aws-java-sdk-s3:1.12.642")
 	implementation("com.github.ben-manes.caffeine:caffeine:3.1.8")
+
+	annotationProcessor("org.mapstruct:mapstruct-processor:1.5.5.Final")
+	implementation("org.mapstruct:mapstruct:1.5.5.Final")
 
 	annotationProcessor("org.projectlombok:lombok-mapstruct-binding:0.2.0")
 	compileOnly("org.projectlombok:lombok")
