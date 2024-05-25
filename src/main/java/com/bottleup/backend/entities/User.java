@@ -39,4 +39,10 @@ public class User {
 
     @Column(name = "registration_date", nullable = false)
     private Date registrationDate;
+
+    @Column(name = "token_balance")
+    private double tokenBalance;
+
+    @Column
+    private double bottles;
 }

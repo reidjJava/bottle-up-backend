@@ -1,9 +1,11 @@
 package com.bottleup.backend.service;
 
+import com.bottleup.backend.auth.IUserFacade;
 import com.bottleup.backend.configs.UserAuthProvider;
 import com.bottleup.backend.dto.user.SignUpDto;
 import com.bottleup.backend.dto.user.UserCredentialsDto;
 import com.bottleup.backend.dto.user.UserDto;
+import com.bottleup.backend.dto.user.UserInfo;
 import com.bottleup.backend.entities.User;
 import com.bottleup.backend.exception.WebAppException;
 import com.bottleup.backend.mappers.UserMapper;
@@ -13,6 +15,7 @@ import lombok.extern.slf4j.Slf4j;
 import org.jetbrains.annotations.NotNull;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.util.Date;
 import java.util.Optional;
@@ -25,6 +28,7 @@ public class UserService {
     private final UserRepository userRepository;
     private final UserMapper userMapper;
     private final UserAuthProvider userAuthProvider;
+    private final IUserFacade userFacade;
 
     public UserDto secureLogin(UserCredentialsDto credentialsDto) {
         UserDto userDto = login(credentialsDto);
@@ -57,6 +61,11 @@ public class UserService {
         return userMapper.toUserDto(user);
     }
 
+    public User getCurrentUserOrThrow() {
+        Long telegramId = userFacade.getTelegramIdOrThrow();
+        return getUserByLoginOrThrow(telegramId);
+    }
+
     public User getUserByLoginOrThrow(@NotNull Long telegramId) {
         return userRepository.findByTelegramId(telegramId)
                 .orElseThrow(() -> new WebAppException("Unknown user", HttpStatus.BAD_REQUEST));
@@ -69,12 +78,22 @@ public class UserService {
             String followingCode
     ) {
         if (followingCode != null && !followingCode.isEmpty()) {
-            System.out.println(123);
             user.setFollowingCode(followingCode);
         }
-
         user.setIp(ip);
         user.setRegistrationDate(new Date(System.currentTimeMillis()));
         user.setCountryCode(countryCode);
+    }
+
+    @Transactional
+    public UserInfo getUserInfo() {
+        User user = getCurrentUserOrThrow();
+        return UserInfo.builder()
+                .name(user.getName())
+                .login(user.getLogin())
+                .telegramId(user.getTelegramId())
+                .tokenBalance(user.getTokenBalance())
+                .bottles(user.getBottles())
+                .build();
     }
 }

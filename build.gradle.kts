@@ -25,6 +25,7 @@ dependencies {
 	implementation("com.auth0:java-jwt:4.4.0")
 	implementation("com.amazonaws:aws-java-sdk-s3:1.12.642")
 	implementation("com.github.ben-manes.caffeine:caffeine:3.1.8")
+	implementation("com.google.guava:guava:r05")
 
 	annotationProcessor("org.mapstruct:mapstruct-processor:1.5.5.Final")
 	implementation("org.mapstruct:mapstruct:1.5.5.Final")
