@@ -37,12 +37,15 @@ public class User {
     @Column(name = "following_code", length = 8)
     private String followingCode;
 
+    @Column(name = "invitation_code", length = 8, nullable = false)
+    private String invitationCode;
+
     @Column(name = "registration_date", nullable = false)
     private Date registrationDate;
 
     @Column(name = "token_balance")
-    private double tokenBalance;
+    private double tokenBalance = 0;
 
     @Column
-    private double bottles;
+    private double bottles = 0;
 }

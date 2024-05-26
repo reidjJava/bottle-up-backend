@@ -5,9 +5,9 @@ server:
 
 spring:
   datasource:
-    url: jdbc:postgresql://localhost:5432/bottleup
-    username: bottleup
-    password: bottleup
+    url: jdbc:postgresql://localhost:5432/postgres
+    username: postgres
+    password: root
 
   jpa:
     hibernate:

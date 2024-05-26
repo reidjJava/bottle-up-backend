@@ -10,6 +10,7 @@ import com.bottleup.backend.entities.User;
 import com.bottleup.backend.exception.WebAppException;
 import com.bottleup.backend.mappers.UserMapper;
 import com.bottleup.backend.repositories.UserRepository;
+import com.bottleup.backend.utils.StringUtils;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.jetbrains.annotations.NotNull;
@@ -39,15 +40,20 @@ public class UserService {
     }
 
     public UserDto register(SignUpDto signUpDto, String ip, String countryCode) {
-        System.out.println(signUpDto.telegramId());
         Optional<User> dbUser = userRepository.findByTelegramId(signUpDto.telegramId());
         if (dbUser.isPresent()) {
             throw new WebAppException("User already exists", HttpStatus.BAD_REQUEST);
         }
 
         User user = userMapper.signUpToUser(signUpDto);
-        System.out.println(user.getTelegramId());
         executeCommonRegistrationLogic(user, ip, countryCode, signUpDto.followingCode());
+
+        if (signUpDto.followingCode() != null) {
+            User userInviting = findByInvitationCode(signUpDto.followingCode())
+                    .orElseThrow(() -> new WebAppException("User with the following code was not found", HttpStatus.NOT_FOUND));
+            userInviting.setTokenBalance(userInviting.getTokenBalance() + 2500);
+            userRepository.save(userInviting);
+        }
 
         log.info("create user request with ip '{}'", user.getIp());
 
@@ -81,6 +87,7 @@ public class UserService {
             user.setFollowingCode(followingCode);
         }
         user.setIp(ip);
+        user.setInvitationCode(StringUtils.createInvitationCode(user.getLogin()));
         user.setRegistrationDate(new Date(System.currentTimeMillis()));
         user.setCountryCode(countryCode);
     }
@@ -95,5 +102,9 @@ public class UserService {
                 .tokenBalance(user.getTokenBalance())
                 .bottles(user.getBottles())
                 .build();
+    }
+
+    public Optional<User> findByInvitationCode(String invitationCode) {
+        return userRepository.findByInvitationCode(invitationCode);
     }
 }
