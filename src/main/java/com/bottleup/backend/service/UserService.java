@@ -19,7 +19,11 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.Date;
+import java.util.List;
+import java.util.Map;
 import java.util.Optional;
+import java.util.function.Function;
+import java.util.stream.Collectors;
 
 @Slf4j
 @Service
@@ -51,7 +55,7 @@ public class UserService {
         if (signUpDto.followingCode() != null) {
             User userInviting = findByInvitationCode(signUpDto.followingCode())
                     .orElseThrow(() -> new WebAppException("User with the following code was not found", HttpStatus.NOT_FOUND));
-            userInviting.setTokenBalance(userInviting.getTokenBalance() + 2500);
+            userInviting.setBottles(userInviting.getBottles() + 2500);
             userRepository.save(userInviting);
         }
 
@@ -65,6 +69,19 @@ public class UserService {
     public UserDto login(UserCredentialsDto credentials) {
         User user = getUserByLoginOrThrow(credentials.telegramId());
         return userMapper.toUserDto(user);
+    }
+
+    public List<UserInfo> findAllUsersByInvitationCode(String invitationCode) {
+        return findAllByFollowingCode(invitationCode)
+                .stream()
+                .map(user -> UserInfo.builder()
+                        .bottles(user.getBottles())
+                        .name(user.getName())
+                        .telegramId(user.getTelegramId())
+                        .login(user.getLogin())
+                        .tokenBalance(user.getTokenBalance())
+                        .build()
+                ).toList();
     }
 
     public User getCurrentUserOrThrow() {
@@ -104,7 +121,11 @@ public class UserService {
                 .build();
     }
 
-    public Optional<User> findByInvitationCode(String invitationCode) {
+    private Optional<User> findByInvitationCode(String invitationCode) {
         return userRepository.findByInvitationCode(invitationCode);
+    }
+
+    private List<User> findAllByFollowingCode(String invitationCodes) {
+        return userRepository.findAllByFollowingCode(invitationCodes);
     }
 }

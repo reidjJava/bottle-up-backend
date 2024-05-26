@@ -55,6 +55,6 @@ public class JwtAuthFilter extends OncePerRequestFilter {
 
         String[] authorizationParts = header.split(" ");
 
-        return authorizationParts.length == 2 && "Bearer".equals(authorizationParts[0]);
+        return authorizationParts.length == 1 && "Bearer".equals(authorizationParts[0]);
     }
 }
