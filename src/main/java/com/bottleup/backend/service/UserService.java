@@ -20,10 +20,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.util.Date;
 import java.util.List;
-import java.util.Map;
 import java.util.Optional;
-import java.util.function.Function;
-import java.util.stream.Collectors;
 
 @Slf4j
 @Service
@@ -51,13 +48,6 @@ public class UserService {
 
         User user = userMapper.signUpToUser(signUpDto);
         executeCommonRegistrationLogic(user, ip, countryCode, signUpDto.followingCode());
-
-        if (signUpDto.followingCode() != null) {
-            User userInviting = findByInvitationCode(signUpDto.followingCode())
-                    .orElseThrow(() -> new WebAppException("User with the following code was not found", HttpStatus.NOT_FOUND));
-            userInviting.setBottles(userInviting.getBottles() + 2500);
-            userRepository.save(userInviting);
-        }
 
         log.info("create user request with ip '{}'", user.getIp());
 
