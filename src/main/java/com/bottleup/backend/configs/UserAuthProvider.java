@@ -48,16 +48,17 @@ public class UserAuthProvider {
                 .withIssuer(dto.getLogin())
                 .withIssuedAt(now)
                 .withExpiresAt(expirationDate)
-                .withClaim(userFlowProperties.getUserClaim(), dto.getId())
+                .withClaim(userFlowProperties.getUserClaim(), dto.getTelegramId())
                 .sign(signingAlgorithm);
     }
 
     public Authentication validateToken(String token) {
-        JWTVerifier jwtVerifier = JWT.require(signingAlgorithm)
-                .build();
+        JWTVerifier jwtVerifier = JWT.require(signingAlgorithm).build();
         DecodedJWT decodedJWT = jwtVerifier.verify(token);
+
         UserDto userDto = UserDto.builder()
                 .login(decodedJWT.getIssuer())
+                .telegramId(decodedJWT.getClaim(userFlowProperties.getUserClaim()).asLong())
                 .name(decodedJWT.getClaim(userFlowProperties.getUserClaim()).asString())
                 .build();
         online.put(decodedJWT.getIssuer(), 0L);

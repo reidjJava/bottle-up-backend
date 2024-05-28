@@ -13,7 +13,10 @@ public class Upgrade {
 
     @Id
     @Column(name = "id")
-    private String upgradeId;
+    private Long upgradeId;
+
+    @Column
+    private String name;
 
     @Column(nullable = false)
     private Float price;

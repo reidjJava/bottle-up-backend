@@ -14,6 +14,7 @@ public class UserDto {
     private Long id;
     private String login;
     private String name;
-    @JsonProperty("telegram_id") private Long telegramId;
+    @JsonProperty("telegram_id")
+    private Long telegramId;
     private String token;
 }

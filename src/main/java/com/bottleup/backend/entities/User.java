@@ -1,6 +1,5 @@
 package com.bottleup.backend.entities;
 
-import com.bottleup.backend.dto.upgrade.Upgrade;
 import jakarta.persistence.*;
 import lombok.*;
 
@@ -50,7 +49,7 @@ public class User {
     @Column
     private double bottles = 0;
 
-    @Enumerated(value = EnumType.STRING)
-    @Column(length = 16, columnDefinition = "VARCHAR(16)")
-    private Upgrade upgrade = Upgrade.HOMELESS;
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "upgrade_id")
+    private Upgrade upgrade;
 }
