@@ -18,4 +18,7 @@ public interface UserRepository extends JpaRepository<User, Long> {
     List<User> findAllByFollowingCode(String followingCode);
 
     Optional<User> findByInvitationCode(String invitationCode);
+
+    @Query("SELECT u FROM User u ORDER BY u.tokenBalance DESC LIMIT 100")
+    List<User> findTop100ByTokenBalance();
 }

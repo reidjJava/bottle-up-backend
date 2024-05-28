@@ -113,6 +113,20 @@ public class UserService {
                 .build();
     }
 
+    public List<UserInfo> getLeaderboard() {
+        List<User> users = userRepository.findTop100ByTokenBalance();
+        return users.stream()
+                .map(user -> UserInfo.builder()
+                        .name(user.getName())
+                        .bottles(user.getBottles())
+                        .login(user.getLogin())
+                        .telegramId(user.getTelegramId())
+                        .tokenBalance(user.getTokenBalance())
+                        .invitationCode(user.getInvitationCode())
+                        .build())
+                .toList();
+    }
+
     private Optional<User> findByInvitationCode(String invitationCode) {
         return userRepository.findByInvitationCode(invitationCode);
     }
