@@ -69,6 +69,7 @@ public class UserService {
                         .name(user.getName())
                         .telegramId(user.getTelegramId())
                         .login(user.getLogin())
+                        .invitationCode(user.getInvitationCode())
                         .tokenBalance(user.getTokenBalance())
                         .build()
                 ).toList();
@@ -106,6 +107,7 @@ public class UserService {
                 .name(user.getName())
                 .login(user.getLogin())
                 .telegramId(user.getTelegramId())
+                .invitationCode(user.getInvitationCode())
                 .tokenBalance(user.getTokenBalance())
                 .bottles(user.getBottles())
                 .build();

@@ -8,6 +8,9 @@ import lombok.Builder;
 public record SignUpDto(
         String name,
         String login,
-        @JsonProperty("telegram_id") Long telegramId,
-        @Nullable @JsonProperty("following_code") String followingCode
+        @JsonProperty("telegram_id")
+        Long telegramId,
+        @Nullable
+        @JsonProperty("following_code")
+        String followingCode
 ) { }

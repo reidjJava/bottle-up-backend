@@ -11,5 +11,7 @@ public record UserInfo(
         Long telegramId,
         @JsonProperty("token_balance")
         double tokenBalance,
-        double bottles
+        double bottles,
+        @JsonProperty("invitation_code")
+        String invitationCode
 ) { }
