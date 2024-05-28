@@ -14,6 +14,7 @@ import com.bottleup.backend.utils.StringUtils;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.jetbrains.annotations.NotNull;
+import org.springframework.data.domain.PageRequest;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -113,8 +114,8 @@ public class UserService {
                 .build();
     }
 
-    public List<UserInfo> getLeaderboard() {
-        List<User> users = userRepository.findTop100ByTokenBalance();
+    public List<UserInfo> getLeaderboard(String league) {
+        List<User> users = userRepository.findTop100ByTokenBalanceAndLeague(league, PageRequest.of(0, 100));
         return users.stream()
                 .map(user -> UserInfo.builder()
                         .name(user.getName())
