@@ -52,4 +52,7 @@ public class User {
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "upgrade_id")
     private Upgrade upgrade;
+
+    @Column(name = "last_claim_time")
+    private Date lastClaimTime;
 }

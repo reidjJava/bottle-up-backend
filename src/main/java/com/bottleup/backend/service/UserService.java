@@ -6,6 +6,7 @@ import com.bottleup.backend.dto.user.SignUpDto;
 import com.bottleup.backend.dto.user.UserCredentialsDto;
 import com.bottleup.backend.dto.user.UserDto;
 import com.bottleup.backend.dto.user.UserInfo;
+import com.bottleup.backend.entities.Upgrade;
 import com.bottleup.backend.entities.User;
 import com.bottleup.backend.exception.WebAppException;
 import com.bottleup.backend.mappers.UserMapper;
@@ -96,8 +97,10 @@ public class UserService {
             user.setFollowingCode(followingCode);
         }
         user.setIp(ip);
+        user.setUpgrade(Upgrade.builder().upgradeId(1L).build());
         user.setInvitationCode(StringUtils.createInvitationCode(user.getLogin()));
         user.setRegistrationDate(new Date(System.currentTimeMillis()));
+        user.setLastClaimTime(new Date(System.currentTimeMillis()));
         user.setCountryCode(countryCode);
     }
 

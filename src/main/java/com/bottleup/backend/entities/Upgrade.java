@@ -4,10 +4,16 @@ import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.Id;
 import jakarta.persistence.Table;
-import lombok.Data;
+import lombok.*;
 
-@Data
+
+@Getter
+@Setter
+@Builder
+@NoArgsConstructor
+@AllArgsConstructor
 @Table(name = "upgrades")
+
 @Entity
 public class Upgrade {
 
@@ -20,4 +26,7 @@ public class Upgrade {
 
     @Column(nullable = false)
     private Float price;
+
+    @Column(name = "mining_speed")
+    private Float miningSpeed;
 }
