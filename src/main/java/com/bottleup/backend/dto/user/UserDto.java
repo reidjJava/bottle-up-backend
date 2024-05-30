@@ -20,6 +20,6 @@ public class UserDto {
     @JsonProperty("telegram_id")
     private Long telegramId;
     private String token;
-    @Column(name = "last_claim_time")
+    @JsonProperty("last_claim_time")
     private Date lastClaimTime;
 }

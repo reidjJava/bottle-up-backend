@@ -13,5 +13,6 @@ public record UserInfo(
         double tokenBalance,
         double bottles,
         @JsonProperty("invitation_code")
-        String invitationCode
+        String invitationCode,
+        int rank
 ) { }

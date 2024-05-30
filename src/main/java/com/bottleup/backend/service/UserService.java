@@ -23,6 +23,7 @@ import org.springframework.transaction.annotation.Transactional;
 import java.util.Date;
 import java.util.List;
 import java.util.Optional;
+import java.util.stream.IntStream;
 
 @Slf4j
 @Service
@@ -107,6 +108,13 @@ public class UserService {
     @Transactional
     public UserInfo getUserInfo() {
         User user = getCurrentUserOrThrow();
+        List<User> usersInLeague = userRepository.findUsersInLeagueOrderedByTokenBalance(user.getUpgrade().getName());
+
+        int rank = IntStream.range(0, usersInLeague.size())
+                .filter(i -> usersInLeague.get(i).getTelegramId().equals(user.getTelegramId()))
+                .findFirst()
+                .orElse(-1) + 1;
+
         return UserInfo.builder()
                 .name(user.getName())
                 .login(user.getLogin())
@@ -114,6 +122,7 @@ public class UserService {
                 .invitationCode(user.getInvitationCode())
                 .tokenBalance(user.getTokenBalance())
                 .bottles(user.getBottles())
+                .rank(rank)
                 .build();
     }
 
