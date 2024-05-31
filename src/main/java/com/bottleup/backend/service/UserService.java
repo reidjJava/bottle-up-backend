@@ -99,7 +99,7 @@ public class UserService {
         }
         user.setIp(ip);
         user.setUpgrade(Upgrade.builder().upgradeId(1L).build());
-        user.setInvitationCode(StringUtils.createInvitationCode(user.getLogin()));
+        user.setInvitationCode(StringUtils.createInvitationCode(user.getLogin() + user.getTelegramId()));
         user.setRegistrationDate(new Date(System.currentTimeMillis()));
         user.setLastClaimTime(new Date(System.currentTimeMillis()));
         user.setCountryCode(countryCode);
