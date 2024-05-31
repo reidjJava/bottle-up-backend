@@ -15,13 +15,17 @@ import java.time.Instant;
 import java.time.LocalDateTime;
 import java.time.ZoneId;
 import java.util.Date;
+import java.util.Optional;
 
 @Slf4j
 @Service
 @RequiredArgsConstructor
 public class ClaimService {
 
+    private static final double REWARD_PERCENTAGE = 0.12;
+
     private final UserService userService;
+
     private final UserRepository userRepository;
 
     @Transactional
@@ -48,6 +52,13 @@ public class ClaimService {
             user.setLastClaimTime(new Date());
 
             userRepository.save(user);
+
+            Optional<User> optionalUserFollowing = userRepository.findByInvitationCode(user.getFollowingCode());
+
+            if (optionalUserFollowing.isPresent()) {
+                User userFollowing = optionalUserFollowing.get();
+                userFollowing.setBottles(balanceIncrease * REWARD_PERCENTAGE);
+            }
 
             return UserInfo.builder()
                     .login(user.getLogin())
