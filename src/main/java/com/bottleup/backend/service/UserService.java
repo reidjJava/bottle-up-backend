@@ -98,6 +98,7 @@ public class UserService {
             user.setFollowingCode(followingCode);
         }
         user.setIp(ip);
+        user.setBottles(50);
         user.setUpgrade(Upgrade.builder().upgradeId(1L).build());
         user.setInvitationCode(StringUtils.createInvitationCode(user.getLogin() + user.getTelegramId()));
         user.setRegistrationDate(new Date(System.currentTimeMillis()));
@@ -123,6 +124,7 @@ public class UserService {
                 .tokenBalance(user.getTokenBalance())
                 .bottles(user.getBottles())
                 .rank(rank)
+                .league(user.getUpgrade().getName())
                 .build();
     }
 
@@ -136,9 +138,12 @@ public class UserService {
                         .telegramId(user.getTelegramId())
                         .tokenBalance(user.getTokenBalance())
                         .invitationCode(user.getInvitationCode())
+                        .league(user.getUpgrade().getName())
                         .build())
                 .toList();
     }
+
+
 
     private Optional<User> findByInvitationCode(String invitationCode) {
         return userRepository.findByInvitationCode(invitationCode);

@@ -5,15 +5,16 @@ server:
 
 spring:
   datasource:
-    url: jdbc:postgresql://localhost:5432/postgres
-    username: postgres
-    password: root
+    url: jdbc:postgresql://45.92.177.75:5432/bottleup
+    username: reidj
+    password: _eD?mhvI7yw&4y99
 
   jpa:
     hibernate:
       ddl-auto: update
     properties:
       hibernate:
+        default_schema: prod
         dialect: org.hibernate.dialect.PostgreSQLDialect
     open-in-view: false
 
@@ -38,7 +39,7 @@ security:
 cors:
   max-age: 20d
   allowed-hosts:
-    prod: https://127.0.0.1
+    prod: 'https://bottle-up-frontend.web.app'
 
 user-flow:
   user-claim: telegramId

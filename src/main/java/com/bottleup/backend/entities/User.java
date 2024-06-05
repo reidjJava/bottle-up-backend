@@ -44,10 +44,10 @@ public class User {
     private Date registrationDate;
 
     @Column(name = "token_balance")
-    private double tokenBalance = 0;
+    private double tokenBalance;
 
     @Column
-    private double bottles = 0;
+    private double bottles;
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "upgrade_id")

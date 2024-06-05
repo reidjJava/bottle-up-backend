@@ -14,5 +14,6 @@ public record UserInfo(
         double bottles,
         @JsonProperty("invitation_code")
         String invitationCode,
-        int rank
+        int rank,
+        String league
 ) { }

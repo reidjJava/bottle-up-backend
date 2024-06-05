@@ -37,7 +37,7 @@ public class ClaimService {
                 .atZone(ZoneId.systemDefault())
                 .toLocalDateTime();
 
-        if (Duration.between(lastClaimTime, now).toHours() >= 24) {
+        if (Duration.between(lastClaimTime, now).toHours() >= 6) {
             // Рассчитываем количество часов, прошедших с момента последнего получения награды
             long hoursPassed = Duration.between(lastClaimTime, now).toHours();
 
@@ -59,6 +59,8 @@ public class ClaimService {
                 User userFollowing = optionalUserFollowing.get();
                 userFollowing.setBottles(balanceIncrease * REWARD_PERCENTAGE);
             }
+
+            log.info("claim reward request with ip '{}'", user.getIp());
 
             return UserInfo.builder()
                     .login(user.getLogin())
