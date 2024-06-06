@@ -46,7 +46,8 @@ public class UserService {
     public UserDto register(SignUpDto signUpDto, String ip, String countryCode) {
         Optional<User> dbUser = userRepository.findByTelegramId(signUpDto.telegramId());
         if (dbUser.isPresent()) {
-            throw new WebAppException("User already exists", HttpStatus.BAD_REQUEST);
+            User user = userMapper.signUpToUser(signUpDto);
+            return userMapper.toUserDto(user);
         }
 
         User user = userMapper.signUpToUser(signUpDto);
