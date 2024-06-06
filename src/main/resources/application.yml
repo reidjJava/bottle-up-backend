@@ -44,3 +44,7 @@ cors:
 user-flow:
   user-claim: telegramId
   token-duration: 60d
+
+telegram:
+  bot-token: '7147459873:AAHWk_JxHh5pkwCwICL52GlvEcay0jKK6JU'
+  api-url: 'https://api.telegram.org/bot'
