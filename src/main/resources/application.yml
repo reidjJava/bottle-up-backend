@@ -49,6 +49,11 @@ telegram:
   bot-token: '7147459873:AAHWk_JxHh5pkwCwICL52GlvEcay0jKK6JU'
   api-url: 'https://api.telegram.org/bot'
 
+reward:
+  base-mining-reward: 1
+  reward-percentage: 0.12
+  max-hours-for-reward: 6
+
 management:
   endpoints:
     web:
