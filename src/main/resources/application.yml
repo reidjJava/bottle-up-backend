@@ -48,3 +48,12 @@ user-flow:
 telegram:
   bot-token: '7147459873:AAHWk_JxHh5pkwCwICL52GlvEcay0jKK6JU'
   api-url: 'https://api.telegram.org/bot'
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: 'health, metrics, prometheus'
+  endpoint:
+    health:
+      show-details: always

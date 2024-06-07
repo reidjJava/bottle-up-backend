@@ -129,6 +129,7 @@ public class UserService {
                 .build();
     }
 
+    @Transactional
     public List<UserInfo> getLeaderboard(String league) {
         List<User> users = userRepository.findTop100ByTokenBalanceAndLeague(league, PageRequest.of(0, 100));
         return users.stream()

@@ -26,7 +26,9 @@ public class SecurityConfig {
                 .authorizeHttpRequests(authorize ->
                         authorize.requestMatchers(
                                         "/login",
-                                        "/register"
+                                        "/register",
+                                        "/actuator/prometheus",
+                                        "/actuator/monitoring/metrics"
                                 ).permitAll()
                                 .anyRequest()
                                 .authenticated()
