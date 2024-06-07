@@ -23,9 +23,10 @@ import java.util.Optional;
 public class ClaimService {
 
     private static final double REWARD_PERCENTAGE = 0.12;
+    private static final double BASE_MINING_REWARD = 1; // Базовая награда
+    private static final long MAX_HOURS_FOR_REWARD = 6; // Максимальное количество часов для награды
 
     private final UserService userService;
-
     private final UserRepository userRepository;
 
     @Transactional
@@ -37,16 +38,15 @@ public class ClaimService {
                 .atZone(ZoneId.systemDefault())
                 .toLocalDateTime();
 
-        if (Duration.between(lastClaimTime, now).toHours() >= 6) {
-            // Рассчитываем количество часов, прошедших с момента последнего получения награды
-            long hoursPassed = Duration.between(lastClaimTime, now).toHours();
+        // Определение прошедших часов и ограничение до максимума
+        long hoursPassed = Math.min(Duration.between(lastClaimTime, now).toHours(), MAX_HOURS_FOR_REWARD);
 
-            // Получаем количество бутылок и скорость майнинга
+        if (hoursPassed >= 6) {
             double bottles = user.getBottles();
             float miningSpeed = user.getUpgrade().getMiningSpeed();
 
-            // Рассчитываем прирост баланса
-            double balanceIncrease = hoursPassed * bottles * miningSpeed;
+            // Рассчитываем прирост баланса, ограничивая расчет 6 часами
+            double balanceIncrease = hoursPassed * (bottles > 0 ? bottles : BASE_MINING_REWARD) * miningSpeed;
 
             user.setBottles(user.getBottles() + balanceIncrease);
             user.setLastClaimTime(new Date());
@@ -57,7 +57,8 @@ public class ClaimService {
 
             if (optionalUserFollowing.isPresent()) {
                 User userFollowing = optionalUserFollowing.get();
-                userFollowing.setBottles(balanceIncrease * REWARD_PERCENTAGE);
+                userFollowing.setBottles(userFollowing.getBottles() + balanceIncrease * REWARD_PERCENTAGE);
+                userRepository.save(userFollowing); // Сохраняем изменения у реферера
             }
 
             log.info("claim reward request with ip '{}'", user.getIp());
@@ -71,7 +72,9 @@ public class ClaimService {
                     .telegramId(user.getTelegramId())
                     .build();
         } else {
-            throw new WebAppException("You can only claim once every 24 hours.", HttpStatus.BAD_REQUEST);
+            throw new WebAppException("You can only claim once every 6 hours.", HttpStatus.BAD_REQUEST);
         }
     }
 }
+
+
