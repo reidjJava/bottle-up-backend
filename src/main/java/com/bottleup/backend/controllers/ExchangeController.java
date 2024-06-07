@@ -19,7 +19,12 @@ public class ExchangeController {
     private final ExchangeService exchangeService;
 
     @PostMapping("/exchange_bottles")
-    public ResponseEntity<UserInfo> exchangeBottles(@RequestBody double bottles) {
-        return ResponseEntity.ok(exchangeService.exchangeBottlesForTokens(bottles));
+    public ResponseEntity<UserInfo> exchangeBottles(@RequestBody String bottlesAsString) {
+        try {
+            double bottles = Double.parseDouble(bottlesAsString);
+            return ResponseEntity.ok(exchangeService.exchangeBottlesForTokens(bottles));
+        } catch (NumberFormatException e) {
+            return ResponseEntity.badRequest().body(null);
+        }
     }
 }
