@@ -13,4 +13,5 @@ public class RewardProperties {
     private double rewardPercentage;
     private double baseMiningReward;
     private long maxHoursForReward;
+    private double thirdTierRewardPercentage;
 }

@@ -54,9 +54,19 @@ public class ClaimService {
             Optional<User> optionalUserFollowing = userRepository.findByInvitationCode(user.getFollowingCode());
 
             if (optionalUserFollowing.isPresent()) {
-                User userFollowing = optionalUserFollowing.get();
-                userFollowing.setBottles(userFollowing.getBottles() + balanceIncrease * rewardProperties.getRewardPercentage());
-                userRepository.save(userFollowing); // Сохраняем изменения у реферера
+                User referrer = optionalUserFollowing.get();
+
+                referrer.setBottles(referrer.getBottles() + balanceIncrease * rewardProperties.getRewardPercentage());
+                userRepository.save(referrer); // Сохраняем изменения у реферера
+
+                Optional<User> optionalReferrerOfReferrer = userRepository.findByInvitationCode(referrer.getFollowingCode());
+                if (optionalReferrerOfReferrer.isPresent()) {
+                    User referrerOfReferrer = optionalReferrerOfReferrer.get();
+                    referrerOfReferrer.setBottles(
+                            referrerOfReferrer.getBottles() + balanceIncrease * rewardProperties.getThirdTierRewardPercentage()
+                    );
+                    userRepository.save(referrerOfReferrer);
+                }
             }
 
             log.info("claim reward request with ip '{}'", user.getIp());

@@ -53,6 +53,7 @@ reward:
   base-mining-reward: 1
   reward-percentage: 0.12
   max-hours-for-reward: 6
+  third-tier-reward-percentage: 0.03
 
 management:
   endpoints:
