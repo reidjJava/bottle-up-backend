@@ -44,7 +44,7 @@ public class ClaimService {
             float miningSpeed = user.getUpgrade().getMiningSpeed();
 
             // Рассчитываем прирост баланса, ограничивая расчет 6 часами
-            double balanceIncrease = hoursPassed * (bottles > 0 ? bottles : rewardProperties.getBaseMiningReward()) * miningSpeed;
+            double balanceIncrease = hoursPassed * (bottles > 0 ? bottles * miningSpeed : rewardProperties.getBaseMiningReward()) * miningSpeed;
 
             user.setBottles(user.getBottles() + balanceIncrease);
             user.setLastClaimTime(new Date());
