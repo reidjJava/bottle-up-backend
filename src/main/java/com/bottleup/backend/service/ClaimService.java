@@ -55,16 +55,19 @@ public class ClaimService {
 
             if (optionalUserFollowing.isPresent()) {
                 User referrer = optionalUserFollowing.get();
+                double referrerBottles = referrer.getBottles() + balanceIncrease * rewardProperties.getRewardPercentage();
 
                 referrer.setBottles(referrer.getBottles() + balanceIncrease * rewardProperties.getRewardPercentage());
+                user.setReferrerClaimedBottles(user.getReferrerClaimedBottles() + referrerBottles);
                 userRepository.save(referrer); // Сохраняем изменения у реферера
 
                 Optional<User> optionalReferrerOfReferrer = userRepository.findByInvitationCode(referrer.getFollowingCode());
                 if (optionalReferrerOfReferrer.isPresent()) {
                     User referrerOfReferrer = optionalReferrerOfReferrer.get();
-                    referrerOfReferrer.setBottles(
-                            referrerOfReferrer.getBottles() + balanceIncrease * rewardProperties.getThirdTierRewardPercentage()
-                    );
+                    double referrerOfReferrerBottles = referrerOfReferrer.getBottles() + balanceIncrease * rewardProperties.getThirdTierRewardPercentage();
+
+                    referrerOfReferrer.setBottles(referrerOfReferrerBottles);
+                    referrer.setReferrerClaimedBottles(referrer.getBottles() + referrerOfReferrerBottles);
                     userRepository.save(referrerOfReferrer);
                 }
             }

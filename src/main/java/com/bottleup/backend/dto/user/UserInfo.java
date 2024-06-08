@@ -15,5 +15,7 @@ public record UserInfo(
         @JsonProperty("invitation_code")
         String invitationCode,
         int rank,
-        String league
+        String league,
+        @JsonProperty("referrer_claimed_bottles")
+        double referrerClaimedBottles
 ) { }

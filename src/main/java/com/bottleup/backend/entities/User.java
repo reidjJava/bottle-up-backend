@@ -55,4 +55,7 @@ public class User {
 
     @Column(name = "last_claim_time")
     private Date lastClaimTime;
+
+    @Column(name = "referrer_claimed_bottles")
+    private double referrerClaimedBottles;
 }

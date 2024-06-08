@@ -75,6 +75,7 @@ public class UserService {
                         .login(user.getLogin())
                         .invitationCode(user.getInvitationCode())
                         .tokenBalance(user.getTokenBalance())
+                        .referrerClaimedBottles(user.getReferrerClaimedBottles())
                         .build()
                 ).toList();
     }
@@ -100,6 +101,7 @@ public class UserService {
         }
         user.setIp(ip);
         user.setBottles(50);
+        user.setReferrerClaimedBottles(0);
         user.setUpgrade(Upgrade.builder().upgradeId(1L).build());
         user.setInvitationCode(StringUtils.createInvitationCode(user.getLogin() + user.getTelegramId()));
         user.setRegistrationDate(new Date(System.currentTimeMillis()));
