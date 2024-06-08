@@ -1,6 +1,7 @@
 package com.bottleup.backend.service;
 
 import com.bottleup.backend.configs.properties.TelegramProperties;
+import com.bottleup.backend.dto.earn.EarnResponseResult;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import lombok.RequiredArgsConstructor;
@@ -25,7 +26,7 @@ public class EarnService {
 
     private final TelegramProperties telegramProperties;
 
-    public boolean isSubscribed(Long telegramId, String channelId) {
+    public EarnResponseResult isSubscribed(Long telegramId, String channelId) {
         if (httpClient == null) {
             httpClient = HttpClient.newBuilder().build();
         }
@@ -48,13 +49,13 @@ public class EarnService {
                 String responseBody = response.body();
                 JsonNode jsonNode = objectMapper.readTree(responseBody);
                 String status = jsonNode.path("result").path("status").asText();
-                return "member".equals(status) || "administrator".equals(status) || "creator".equals(status);
+                return new EarnResponseResult("member".equals(status) || "administrator".equals(status) || "creator".equals(status));
             }
         } catch (IOException | InterruptedException e) {
             log.error(e.getMessage());
             Thread.currentThread().interrupt();
         }
 
-        return false;
+        return new EarnResponseResult(false);
     }
 }

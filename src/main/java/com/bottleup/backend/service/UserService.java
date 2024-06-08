@@ -95,7 +95,7 @@ public class UserService {
             String countryCode,
             String followingCode
     ) {
-        if (followingCode != null && !followingCode.isEmpty()) {
+        if (followingCode != null && !followingCode.isEmpty() && !followingCode.equalsIgnoreCase(user.getInvitationCode())) {
             user.setFollowingCode(followingCode);
         }
         user.setIp(ip);

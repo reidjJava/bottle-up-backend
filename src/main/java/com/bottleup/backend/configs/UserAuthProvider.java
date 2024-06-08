@@ -2,6 +2,7 @@ package com.bottleup.backend.configs;
 
 import com.amazonaws.util.Base64;
 import com.auth0.jwt.JWT;
+import com.auth0.jwt.JWTCreator;
 import com.auth0.jwt.JWTVerifier;
 import com.auth0.jwt.algorithms.Algorithm;
 import com.auth0.jwt.interfaces.DecodedJWT;
@@ -44,24 +45,37 @@ public class UserAuthProvider {
     public String createToken(UserDto dto) {
         Date now = new Date();
         Date expirationDate = new Date(new Date().getTime() + userFlowProperties.getTokenDuration().toMillis());
-        return JWT.create()
-                .withIssuer(dto.getLogin())
+        JWTCreator.Builder jwtCreator = JWT.create()
                 .withIssuedAt(now)
                 .withExpiresAt(expirationDate)
-                .withClaim(userFlowProperties.getUserClaim(), dto.getTelegramId())
-                .sign(signingAlgorithm);
+                .withClaim(userFlowProperties.getUserClaim(), dto.getTelegramId());
+
+        if (dto.getLogin() != null) {
+            jwtCreator.withIssuer(dto.getLogin());
+        }
+
+        return jwtCreator.sign(signingAlgorithm);
     }
 
     public Authentication validateToken(String token) {
         JWTVerifier jwtVerifier = JWT.require(signingAlgorithm).build();
         DecodedJWT decodedJWT = jwtVerifier.verify(token);
 
-        UserDto userDto = UserDto.builder()
-                .login(decodedJWT.getIssuer())
-                .telegramId(decodedJWT.getClaim(userFlowProperties.getUserClaim()).asLong())
-                .name(decodedJWT.getClaim(userFlowProperties.getUserClaim()).asString())
-                .build();
-        online.put(decodedJWT.getIssuer(), 0L);
+        String issuer = decodedJWT.getIssuer();
+        Long telegramId = decodedJWT.getClaim(userFlowProperties.getUserClaim()).asLong();
+        String name = decodedJWT.getClaim(userFlowProperties.getUserClaim()).asString();
+
+        UserDto.UserDtoBuilder userDtoBuilder = UserDto.builder()
+                .telegramId(telegramId)
+                .name(name);
+
+        if (issuer != null) {
+            userDtoBuilder.login(issuer);
+            online.put(issuer, 0L);
+        }
+
+        UserDto userDto = userDtoBuilder.build();
+
         return new UsernamePasswordAuthenticationToken(userDto, null, Collections.emptyList());
     }
 

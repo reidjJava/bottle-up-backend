@@ -1,5 +1,6 @@
 package com.bottleup.backend.controllers;
 
+import com.bottleup.backend.dto.earn.EarnResponseResult;
 import com.bottleup.backend.service.EarnService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.MediaType;
@@ -17,7 +18,7 @@ public class EarnController {
     private final EarnService earnService;
 
     @GetMapping("/is_subscribed")
-    public ResponseEntity<Boolean> isUserSubscribed(@RequestParam Long userId, @RequestParam String channelId) {
-        return ResponseEntity.ok(earnService.isSubscribed(userId, channelId));
+    public ResponseEntity<EarnResponseResult> isUserSubscribed(@RequestParam Long telegramId, @RequestParam String channelId) {
+        return ResponseEntity.ok(earnService.isSubscribed(telegramId, channelId));
     }
 }
