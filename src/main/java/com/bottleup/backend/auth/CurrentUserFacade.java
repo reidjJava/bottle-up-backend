@@ -23,7 +23,7 @@ public class CurrentUserFacade implements IUserFacade {
     }
 
     @Override
-    public @NotNull Long getTelegramIdOrThrow() throws WebAppException {
+    public @NotNull String getTelegramIdOrThrow() throws WebAppException {
         UserDto userDto = getUser();
         if (userDto == null) {
             throw new WebAppException("User not authorized", HttpStatus.UNAUTHORIZED);

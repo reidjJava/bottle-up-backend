@@ -4,4 +4,4 @@ import com.fasterxml.jackson.annotation.JsonProperty;
 import lombok.Builder;
 
 @Builder
-public record UserCredentialsDto(@JsonProperty("telegram_id") Long telegramId) { }
+public record UserCredentialsDto(@JsonProperty("telegram_id") String telegramId) { }

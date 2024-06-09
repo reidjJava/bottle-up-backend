@@ -39,7 +39,6 @@ public class AuthController {
     ) {
         String remoteIp = ip == null ? request.getRemoteAddr() : ip;
         UserDto user = userService.register(signUpDto, remoteIp, countyCode);
-        user.setToken(userAuthProvider.createToken(user));
         return ResponseEntity.created(URI.create("/users/" + user.getId())).body(user);
     }
 }

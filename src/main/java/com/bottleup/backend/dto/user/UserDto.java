@@ -17,7 +17,7 @@ public class UserDto {
     private String login;
     private String name;
     @JsonProperty("telegram_id")
-    private Long telegramId;
+    private String telegramId;
     private String token;
     @JsonProperty("last_claim_time")
     private Date lastClaimTime;

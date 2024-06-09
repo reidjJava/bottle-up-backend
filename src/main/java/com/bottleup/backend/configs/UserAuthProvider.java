@@ -62,7 +62,7 @@ public class UserAuthProvider {
         DecodedJWT decodedJWT = jwtVerifier.verify(token);
 
         String issuer = decodedJWT.getIssuer();
-        Long telegramId = decodedJWT.getClaim(userFlowProperties.getUserClaim()).asLong();
+        String telegramId = decodedJWT.getClaim(userFlowProperties.getUserClaim()).asString();
         String name = decodedJWT.getClaim(userFlowProperties.getUserClaim()).asString();
 
         UserDto.UserDtoBuilder userDtoBuilder = UserDto.builder()

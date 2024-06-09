@@ -8,7 +8,7 @@ public record UserInfo(
         String login,
         String name,
         @JsonProperty("telegram_id")
-        Long telegramId,
+        String telegramId,
         @JsonProperty("token_balance")
         double tokenBalance,
         double bottles,

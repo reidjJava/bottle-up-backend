@@ -11,7 +11,7 @@ import java.util.Optional;
 
 public interface UserRepository extends JpaRepository<User, Long> {
 
-    Optional<User> findByTelegramId(Long telegramId);
+    Optional<User> findByTelegramId(String telegramId);
 
     @Query("SELECT COUNT(u) FROM User u WHERE u.followingCode = :followingCode")
     int countByFollowingCode(String followingCode);

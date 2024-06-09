@@ -45,23 +45,26 @@ public class UserService {
 
     public UserDto register(SignUpDto signUpDto, String ip, String countryCode) {
         Optional<User> dbUser = userRepository.findByTelegramId(signUpDto.telegramId());
+        User user = userMapper.signUpToUser(signUpDto);
+        UserDto userDto;
+
         if (dbUser.isPresent()) {
-            User user = userMapper.signUpToUser(signUpDto);
-            return userMapper.toUserDto(user);
+            userDto = userMapper.toUserDto(user);
+        } else {
+            executeCommonRegistrationLogic(user, ip, countryCode, signUpDto.followingCode());
+            log.info("create user request with ip '{}'", user.getIp());
+            User savedUser = userRepository.save(user);
+            userDto = userMapper.toUserDto(savedUser);
         }
 
-        User user = userMapper.signUpToUser(signUpDto);
-        executeCommonRegistrationLogic(user, ip, countryCode, signUpDto.followingCode());
+        userDto.setToken(userAuthProvider.createToken(userDto));
 
-        log.info("create user request with ip '{}'", user.getIp());
-
-        User savedUser = userRepository.save(user);
-
-        return userMapper.toUserDto(savedUser);
+        return userDto;
     }
 
     public UserDto login(UserCredentialsDto credentials) {
         User user = getUserByLoginOrThrow(credentials.telegramId());
+        log.info("login user request with ip '{}'", user.getIp());
         return userMapper.toUserDto(user);
     }
 
@@ -81,11 +84,11 @@ public class UserService {
     }
 
     public User getCurrentUserOrThrow() {
-        Long telegramId = userFacade.getTelegramIdOrThrow();
+        String telegramId = userFacade.getTelegramIdOrThrow();
         return getUserByLoginOrThrow(telegramId);
     }
 
-    public User getUserByLoginOrThrow(@NotNull Long telegramId) {
+    public User getUserByLoginOrThrow(@NotNull String telegramId) {
         return userRepository.findByTelegramId(telegramId)
                 .orElseThrow(() -> new WebAppException("Unknown user", HttpStatus.BAD_REQUEST));
     }

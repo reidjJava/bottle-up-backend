@@ -23,7 +23,7 @@ public class User {
     private String name;
 
     @Column(name = "telegram_id")
-    private Long telegramId;
+    private String telegramId;
 
     @Column
     private String login;

@@ -9,5 +9,5 @@ public interface IUserFacade {
     @Nullable
     UserDto getUser();
     @Nonnull
-    Long getTelegramIdOrThrow() throws WebAppException;
+    String getTelegramIdOrThrow() throws WebAppException;
 }
