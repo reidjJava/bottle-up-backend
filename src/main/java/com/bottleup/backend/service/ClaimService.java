@@ -39,7 +39,7 @@ public class ClaimService {
         double balanceIncrease = calculateBalanceIncrease(user);
         updateReferrerChain(user, balanceIncrease);
 
-        user.setBottles(user.getBottles() + balanceIncrease);
+        user.setBottles(balanceIncrease);
         user.setLastClaimTime(Date.from(now.atZone(ZoneId.systemDefault()).toInstant()));
         userRepository.save(user);
 

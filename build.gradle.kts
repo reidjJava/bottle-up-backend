@@ -15,9 +15,9 @@ repositories {
 	mavenCentral()
 }
 
-configurations.all {
-	exclude("org.springframework.boot", "spring-boot-starter-logging")
-}
+//configurations.all {
+//	exclude("org.springframework.boot", "spring-boot-starter-logging")
+//}
 
 dependencies {
 	implementation("org.springframework.boot:spring-boot-starter-web")
