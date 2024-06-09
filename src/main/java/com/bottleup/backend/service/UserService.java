@@ -100,9 +100,6 @@ public class UserService {
             String countryCode,
             String followingCode
     ) {
-        if (followingCode != null && !followingCode.isEmpty() && !followingCode.equalsIgnoreCase(user.getInvitationCode())) {
-            user.setFollowingCode(followingCode);
-        }
         user.setIp(ip);
         user.setBottles(50);
         user.setReferrerClaimedBottles(0);
@@ -111,6 +108,10 @@ public class UserService {
         user.setRegistrationDate(new Date(System.currentTimeMillis()));
         user.setLastClaimTime(new Date(System.currentTimeMillis()));
         user.setCountryCode(countryCode);
+
+        if (followingCode != null && !followingCode.isEmpty() && !followingCode.equalsIgnoreCase(user.getInvitationCode())) {
+            user.setFollowingCode(followingCode);
+        }
     }
 
     @Transactional
