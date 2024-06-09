@@ -31,56 +31,55 @@ public class ClaimService {
     public UserInfo collectReward() {
         User user = userService.getCurrentUserOrThrow();
         LocalDateTime now = LocalDateTime.now();
-        Date lastClaimDate = user.getLastClaimTime();
-        LocalDateTime lastClaimTime = Instant.ofEpochMilli(lastClaimDate.getTime())
-                .atZone(ZoneId.systemDefault())
-                .toLocalDateTime();
+        LocalDateTime lastClaimTime = user.getLastClaimTime().toInstant().atZone(ZoneId.systemDefault()).toLocalDateTime();
         long hoursPassedSinceLastClaim = Duration.between(lastClaimTime, now).toHours();
 
-        if (hoursPassedSinceLastClaim >= rewardProperties.getMaxHoursForReward()) {
-            double bottles = user.getBottles();
-            float miningSpeed = user.getUpgrade().getMiningSpeed();
-            double balanceIncrease = (bottles > 0 ? bottles + miningSpeed : miningSpeed);
-
-            user.setBottles(balanceIncrease);
-            user.setLastClaimTime(new Date());
-
-            userRepository.save(user);
-
-            Optional<User> optionalUserFollowing = userRepository.findByInvitationCode(user.getFollowingCode());
-
-            if (optionalUserFollowing.isPresent()) {
-                User referrer = optionalUserFollowing.get();
-                double referrerBottles = referrer.getBottles() + balanceIncrease * rewardProperties.getRewardPercentage();
-
-                referrer.setBottles(referrer.getBottles() + balanceIncrease * rewardProperties.getRewardPercentage());
-                user.setReferrerClaimedBottles(user.getReferrerClaimedBottles() + referrerBottles);
-                userRepository.save(referrer); // Сохраняем изменения у реферера
-
-                Optional<User> optionalReferrerOfReferrer = userRepository.findByInvitationCode(referrer.getFollowingCode());
-                if (optionalReferrerOfReferrer.isPresent()) {
-                    User referrerOfReferrer = optionalReferrerOfReferrer.get();
-                    double referrerOfReferrerBottles = referrerOfReferrer.getBottles() + balanceIncrease * rewardProperties.getThirdTierRewardPercentage();
-
-                    referrerOfReferrer.setBottles(referrerOfReferrerBottles);
-                    referrer.setReferrerClaimedBottles(referrer.getBottles() + referrerOfReferrerBottles);
-                    userRepository.save(referrerOfReferrer);
-                }
-            }
-
-            log.info("claim reward request with ip '{}'", user.getIp());
-
-            return UserInfo.builder()
-                    .login(user.getLogin())
-                    .name(user.getName())
-                    .invitationCode(user.getInvitationCode())
-                    .tokenBalance(user.getTokenBalance())
-                    .bottles(user.getBottles())
-                    .telegramId(user.getTelegramId())
-                    .build();
-        } else {
+        if (hoursPassedSinceLastClaim < rewardProperties.getMaxHoursForReward()) {
             throw new WebAppException("You can only claim once every 6 hours.", HttpStatus.BAD_REQUEST);
         }
+
+        double balanceIncrease = calculateBalanceIncrease(user);
+        updateReferrerChain(user, balanceIncrease);
+
+        user.setBottles(user.getBottles() + balanceIncrease);
+        user.setLastClaimTime(Date.from(now.atZone(ZoneId.systemDefault()).toInstant()));
+        userRepository.save(user);
+
+        log.info("claim reward request with ip '{}'", user.getIp());
+
+        return UserInfo.builder()
+                .login(user.getLogin())
+                .name(user.getName())
+                .invitationCode(user.getInvitationCode())
+                .tokenBalance(user.getTokenBalance())
+                .bottles(user.getBottles())
+                .telegramId(user.getTelegramId())
+                .build();
+    }
+
+    private double calculateBalanceIncrease(User user) {
+        double bottles = user.getBottles();
+        float miningSpeed = user.getUpgrade().getMiningSpeed();
+        return bottles > 0 ? bottles + miningSpeed : miningSpeed;
+    }
+
+    private void updateReferrerChain(User user, double balanceIncrease) {
+        userRepository.findByInvitationCode(user.getFollowingCode())
+                .map(referrer -> {
+                    double referrerBottles = referrer.getBottles() + balanceIncrease * rewardProperties.getRewardPercentage();
+                    referrer.setBottles(referrerBottles);
+                    user.setReferrerClaimedBottles(user.getReferrerClaimedBottles() + referrerBottles);
+                    userRepository.save(referrer);
+
+                    return referrer;
+                })
+                .flatMap(referrer -> userRepository.findByInvitationCode(referrer.getFollowingCode()))
+                .ifPresent(referrerOfReferrer -> {
+                    double referrerOfReferrerBottles = referrerOfReferrer.getBottles() + balanceIncrease * rewardProperties.getThirdTierRewardPercentage();
+                    referrerOfReferrer.setBottles(referrerOfReferrerBottles);
+                    referrerOfReferrer.setReferrerClaimedBottles(referrerOfReferrer.getBottles() + referrerOfReferrerBottles);
+                    userRepository.save(referrerOfReferrer);
+                });
     }
 }
 
