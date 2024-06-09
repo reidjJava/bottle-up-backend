@@ -49,7 +49,7 @@ public class User {
     @Column
     private double bottles;
 
-    @ManyToOne(fetch = FetchType.LAZY)
+    @ManyToOne(fetch = FetchType.EAGER)
     @JoinColumn(name = "upgrade_id")
     private Upgrade upgrade;
 

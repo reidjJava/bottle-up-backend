@@ -77,6 +77,7 @@ public class UserService {
                         .telegramId(user.getTelegramId())
                         .login(user.getLogin())
                         .invitationCode(user.getInvitationCode())
+                        .league(user.getUpgrade().getName())
                         .tokenBalance(user.getTokenBalance())
                         .referrerClaimedBottles(user.getReferrerClaimedBottles())
                         .build()
@@ -149,7 +150,6 @@ public class UserService {
                         .build())
                 .toList();
     }
-
 
 
     private Optional<User> findByInvitationCode(String invitationCode) {
