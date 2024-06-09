@@ -16,7 +16,7 @@ public class RewardController {
 
     private final ClaimService claimService;
 
-    @PostMapping("/collect-reward")
+    @PostMapping("/collect_reward")
     public ResponseEntity<UserInfo> collectReward() {
         return ResponseEntity.ok(claimService.collectReward());
     }

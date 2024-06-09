@@ -35,18 +35,14 @@ public class ClaimService {
         LocalDateTime lastClaimTime = Instant.ofEpochMilli(lastClaimDate.getTime())
                 .atZone(ZoneId.systemDefault())
                 .toLocalDateTime();
+        long hoursPassedSinceLastClaim = Duration.between(lastClaimTime, now).toHours();
 
-        // Определение прошедших часов и ограничение до максимума
-        long hoursPassed = Math.min(Duration.between(lastClaimTime, now).toHours(), rewardProperties.getMaxHoursForReward());
-
-        if (hoursPassed >= rewardProperties.getMaxHoursForReward()) {
+        if (hoursPassedSinceLastClaim >= rewardProperties.getMaxHoursForReward()) {
             double bottles = user.getBottles();
             float miningSpeed = user.getUpgrade().getMiningSpeed();
+            double balanceIncrease = (bottles > 0 ? bottles + miningSpeed : miningSpeed);
 
-            // Рассчитываем прирост баланса, ограничивая расчет 6 часами
-            double balanceIncrease = hoursPassed * (bottles > 0 ? bottles * miningSpeed : rewardProperties.getBaseMiningReward()) * miningSpeed;
-
-            user.setBottles(user.getBottles() + balanceIncrease);
+            user.setBottles(balanceIncrease);
             user.setLastClaimTime(new Date());
 
             userRepository.save(user);

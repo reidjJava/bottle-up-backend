@@ -49,7 +49,7 @@ public class UserService {
         UserDto userDto;
 
         if (dbUser.isPresent()) {
-            userDto = userMapper.toUserDto(user);
+            throw new WebAppException("User already exists", HttpStatus.CONFLICT);
         } else {
             executeCommonRegistrationLogic(user, ip, countryCode, signUpDto.followingCode());
             log.info("create user request with ip '{}'", user.getIp());

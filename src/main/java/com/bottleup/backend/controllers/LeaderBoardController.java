@@ -19,7 +19,7 @@ public class LeaderBoardController {
 
     private final UserService userService;
 
-    @GetMapping("/top-users")
+    @GetMapping("/top_users")
     public ResponseEntity<List<UserInfo>> getLeaderBoard(@RequestParam String league) {
         return ResponseEntity.ok(userService.getLeaderboard(league));
     }
