@@ -1,6 +1,5 @@
 package com.bottleup.backend.controllers;
 
-import com.bottleup.backend.configs.UserAuthProvider;
 import com.bottleup.backend.dto.user.SignUpDto;
 import com.bottleup.backend.dto.user.UserCredentialsDto;
 import com.bottleup.backend.dto.user.UserDto;
@@ -23,7 +22,6 @@ public class AuthController {
     private static final String COUNTRY_HEADER = "CF-IPCountry";
 
     private final UserService userService;
-    private final UserAuthProvider userAuthProvider;
 
     @PostMapping("/login")
     public ResponseEntity<UserDto> login(@RequestBody UserCredentialsDto credentialsDto) {

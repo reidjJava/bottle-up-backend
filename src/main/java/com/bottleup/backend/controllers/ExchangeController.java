@@ -1,4 +1,3 @@
-
 package com.bottleup.backend.controllers;
 
 import com.bottleup.backend.dto.user.UserInfo;

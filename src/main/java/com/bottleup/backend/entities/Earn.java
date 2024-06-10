@@ -1,5 +1,6 @@
 package com.bottleup.backend.entities;
 
+import com.bottleup.backend.dto.earn.TaskType;
 import jakarta.persistence.*;
 import lombok.*;
 
@@ -24,5 +25,17 @@ public class Earn {
     private String description;
 
     @Column
-    private double tokenBalance;
+    private double reward;
+
+    @Enumerated(EnumType.STRING)
+    @Column
+    private TaskType taskType;
+
+    private String platform;
+
+    @Column
+    private Integer requiredCount; // Количество друзей для задания "пригласить друзей"
+
+    @Column(name = "follow_link")
+    private String followLink;
 }

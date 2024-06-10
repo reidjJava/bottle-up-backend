@@ -20,6 +20,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
 import java.util.Optional;
@@ -108,6 +109,7 @@ public class UserService {
         user.setRegistrationDate(new Date(System.currentTimeMillis()));
         user.setLastClaimTime(new Date(System.currentTimeMillis()));
         user.setCountryCode(countryCode);
+        user.setCompleteEarns(new ArrayList<>());
 
         if (followingCode != null && !followingCode.isEmpty() && !followingCode.equalsIgnoreCase(user.getInvitationCode())) {
             user.setFollowingCode(followingCode);
@@ -152,6 +154,15 @@ public class UserService {
                 .toList();
     }
 
+    public int countByFollowingCode() {
+        User user = getCurrentUserOrThrow();
+        return userRepository.countByFollowingCode(user.getInvitationCode());
+    }
+
+    @Transactional
+    public void save(User user) {
+        userRepository.save(user);
+    }
 
     private Optional<User> findByInvitationCode(String invitationCode) {
         return userRepository.findByInvitationCode(invitationCode);

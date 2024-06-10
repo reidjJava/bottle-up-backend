@@ -1,0 +1,15 @@
+package com.bottleup.backend.dto.earn;
+
+import com.fasterxml.jackson.annotation.JsonProperty;
+
+public record EarnDto(
+        Long id,
+        String title,
+        String description,
+        double reward,
+        @JsonProperty("task_type")
+        TaskType taskType,
+        String platform,
+        @JsonProperty("follow_link")
+        String followLink
+) { }

@@ -1,9 +1,11 @@
 package com.bottleup.backend.entities;
 
+import com.bottleup.backend.controllers.converter.LongListConverter;
 import jakarta.persistence.*;
 import lombok.*;
 
 import java.util.Date;
+import java.util.List;
 
 @Getter
 @Setter
@@ -58,4 +60,11 @@ public class User {
 
     @Column(name = "referrer_claimed_bottles")
     private double referrerClaimedBottles;
+
+    @Column(name = "complete_earns")
+    @OneToMany(
+            cascade = CascadeType.ALL,
+            fetch = FetchType.EAGER
+    )
+    private List<Earn> completeEarns;
 }
