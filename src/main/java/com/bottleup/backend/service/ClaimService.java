@@ -31,6 +31,7 @@ public class ClaimService {
         LocalDateTime now = LocalDateTime.now();
         LocalDateTime lastClaimTime = user.getLastClaimTime().toInstant().atZone(ZoneId.systemDefault()).toLocalDateTime();
         long hoursPassedSinceLastClaim = Duration.between(lastClaimTime, now).toHours();
+        Date test = Date.from(now.atZone(ZoneId.systemDefault()).toInstant());
 
         if (hoursPassedSinceLastClaim < rewardProperties.getMaxHoursForReward()) {
             throw new WebAppException("You can only claim once every 6 hours.", HttpStatus.BAD_REQUEST);
@@ -52,6 +53,7 @@ public class ClaimService {
                 .tokenBalance(user.getTokenBalance())
                 .bottles(user.getBottles())
                 .telegramId(user.getTelegramId())
+                .lastClaimTime(test)
                 .build();
     }
 
