@@ -134,6 +134,8 @@ public class UserService {
                 .tokenBalance(user.getTokenBalance())
                 .bottles(user.getBottles())
                 .rank(rank)
+                .miningSpeed(user.getUpgrade().getMiningSpeed())
+                .lastClaimTime(user.getLastClaimTime())
                 .league(user.getUpgrade().getName())
                 .build();
     }

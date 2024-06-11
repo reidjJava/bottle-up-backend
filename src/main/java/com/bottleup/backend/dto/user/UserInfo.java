@@ -3,6 +3,8 @@ package com.bottleup.backend.dto.user;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import lombok.Builder;
 
+import java.util.Date;
+
 @Builder
 public record UserInfo(
         String login,
@@ -17,5 +19,9 @@ public record UserInfo(
         int rank,
         String league,
         @JsonProperty("referrer_claimed_bottles")
-        double referrerClaimedBottles
+        double referrerClaimedBottles,
+        @JsonProperty("last_claim_time")
+        Date lastClaimTime,
+        @JsonProperty("mining_speed")
+        Float miningSpeed
 ) { }

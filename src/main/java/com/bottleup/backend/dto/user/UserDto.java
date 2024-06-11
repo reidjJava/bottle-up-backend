@@ -6,8 +6,6 @@ import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
-import java.util.Date;
-
 @Data
 @Builder
 @NoArgsConstructor
@@ -19,6 +17,4 @@ public class UserDto {
     @JsonProperty("telegram_id")
     private String telegramId;
     private String token;
-    @JsonProperty("last_claim_time")
-    private Date lastClaimTime;
 }
