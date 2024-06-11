@@ -1,6 +1,7 @@
 package com.bottleup.backend.controllers;
 
 import com.bottleup.backend.dto.upgrade.UpgradeResponseResult;
+import com.bottleup.backend.dto.user.UserInfo;
 import com.bottleup.backend.service.UpgradeService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.MediaType;
@@ -17,7 +18,7 @@ public class UpgradeController {
     private final UpgradeService upgradeService;
 
     @PostMapping("/upgrade")
-    public ResponseEntity<UpgradeResponseResult> activateNextUpgrade() {
+    public ResponseEntity<UserInfo> activateNextUpgrade() {
         return ResponseEntity.ok(upgradeService.upgradeToNextLevel());
     }
 }

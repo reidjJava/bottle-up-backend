@@ -1,6 +1,6 @@
 package com.bottleup.backend.service;
 
-import com.bottleup.backend.dto.upgrade.UpgradeResponseResult;
+import com.bottleup.backend.dto.user.UserInfo;
 import com.bottleup.backend.entities.Upgrade;
 import com.bottleup.backend.entities.User;
 import com.bottleup.backend.exception.WebAppException;
@@ -24,7 +24,7 @@ public class UpgradeService {
     private final UpgradeRepository upgradeRepository;
 
     @Transactional
-    public UpgradeResponseResult upgradeToNextLevel() {
+    public UserInfo upgradeToNextLevel() {
         User user = userService.getCurrentUserOrThrow();
         Upgrade currentUpgrade = user.getUpgrade();
         Upgrade nextUpgrade = getNextUpgrade(currentUpgrade);
@@ -33,7 +33,7 @@ public class UpgradeService {
             user.setTokenBalance(user.getTokenBalance() - nextUpgrade.getPrice());
             user.setUpgrade(nextUpgrade);
             userRepository.save(user);
-            return new UpgradeResponseResult(true);
+            return userService.getUserInfo();
         } else {
             throw new WebAppException("Insufficient funds or no next upgrade available", HttpStatus.BAD_REQUEST);
         }
