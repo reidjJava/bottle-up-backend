@@ -40,6 +40,8 @@ public class ExchangeService {
                 .name(user.getName())
                 .bottles(user.getBottles())
                 .telegramId(user.getTelegramId())
+                .lastClaimTime(user.getLastClaimTime())
+                .miningSpeed(user.getUpgrade().getMiningSpeed())
                 .tokenBalance(user.getTokenBalance())
                 .league(user.getUpgrade().getName())
                 .invitationCode(user.getInvitationCode())
