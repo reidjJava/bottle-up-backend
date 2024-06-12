@@ -1,5 +1,6 @@
 package com.bottleup.backend.controllers;
 
+import com.bottleup.backend.dto.leader_board.LeaderDto;
 import com.bottleup.backend.dto.user.UserInfo;
 import com.bottleup.backend.service.UserService;
 import lombok.RequiredArgsConstructor;
@@ -20,7 +21,7 @@ public class LeaderBoardController {
     private final UserService userService;
 
     @GetMapping("/top_users")
-    public ResponseEntity<List<UserInfo>> getLeaderBoard(@RequestParam String league) {
+    public ResponseEntity<List<LeaderDto>> getLeaderBoard(@RequestParam String league) {
         return ResponseEntity.ok(userService.getLeaderboard(league));
     }
 }

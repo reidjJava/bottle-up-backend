@@ -1,6 +1,5 @@
 package com.bottleup.backend.controllers;
 
-import com.bottleup.backend.dto.upgrade.UpgradeResponseResult;
 import com.bottleup.backend.dto.user.UserInfo;
 import com.bottleup.backend.service.UpgradeService;
 import lombok.RequiredArgsConstructor;

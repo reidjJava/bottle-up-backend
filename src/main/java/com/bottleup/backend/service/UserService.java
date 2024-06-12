@@ -2,6 +2,7 @@ package com.bottleup.backend.service;
 
 import com.bottleup.backend.auth.IUserFacade;
 import com.bottleup.backend.configs.UserAuthProvider;
+import com.bottleup.backend.dto.leader_board.LeaderDto;
 import com.bottleup.backend.dto.user.SignUpDto;
 import com.bottleup.backend.dto.user.UserCredentialsDto;
 import com.bottleup.backend.dto.user.UserDto;
@@ -141,16 +142,12 @@ public class UserService {
     }
 
     @Transactional
-    public List<UserInfo> getLeaderboard(String league) {
+    public List<LeaderDto> getLeaderboard(String league) {
         List<User> users = userRepository.findTop100ByTokenBalanceAndLeague(league, PageRequest.of(0, 100));
         return users.stream()
-                .map(user -> UserInfo.builder()
+                .map(user -> LeaderDto.builder()
                         .name(user.getName())
-                        .bottles(user.getBottles())
-                        .login(user.getLogin())
-                        .telegramId(user.getTelegramId())
                         .tokenBalance(user.getTokenBalance())
-                        .invitationCode(user.getInvitationCode())
                         .league(user.getUpgrade().getName())
                         .build())
                 .toList();
