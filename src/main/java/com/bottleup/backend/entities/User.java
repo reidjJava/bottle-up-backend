@@ -1,6 +1,5 @@
 package com.bottleup.backend.entities;
 
-import com.bottleup.backend.controllers.converter.LongListConverter;
 import jakarta.persistence.*;
 import lombok.*;
 

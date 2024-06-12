@@ -52,6 +52,8 @@ public class ClaimService {
                 .invitationCode(user.getInvitationCode())
                 .tokenBalance(user.getTokenBalance())
                 .bottles(user.getBottles())
+                .league(user.getUpgrade().getName())
+                .miningSpeed(user.getUpgrade().getMiningSpeed())
                 .telegramId(user.getTelegramId())
                 .lastClaimTime(test)
                 .build();
@@ -66,7 +68,7 @@ public class ClaimService {
     private void updateReferrerChain(User user, double balanceIncrease) {
         userRepository.findByInvitationCode(user.getFollowingCode())
                 .map(referrer -> {
-                    double referrerBottles = referrer.getBottles() + balanceIncrease * rewardProperties.getRewardPercentage();
+                    double referrerBottles = balanceIncrease * rewardProperties.getRewardPercentage();
                     referrer.setBottles(referrerBottles);
                     user.setReferrerClaimedBottles(user.getReferrerClaimedBottles() + referrerBottles);
                     userRepository.save(referrer);
@@ -75,7 +77,7 @@ public class ClaimService {
                 })
                 .flatMap(referrer -> userRepository.findByInvitationCode(referrer.getFollowingCode()))
                 .ifPresent(referrerOfReferrer -> {
-                    double referrerOfReferrerBottles = referrerOfReferrer.getBottles() + balanceIncrease * rewardProperties.getThirdTierRewardPercentage();
+                    double referrerOfReferrerBottles = balanceIncrease * rewardProperties.getThirdTierRewardPercentage();
                     referrerOfReferrer.setBottles(referrerOfReferrerBottles);
                     referrerOfReferrer.setReferrerClaimedBottles(referrerOfReferrer.getBottles() + referrerOfReferrerBottles);
                     userRepository.save(referrerOfReferrer);
