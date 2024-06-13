@@ -22,9 +22,6 @@ public class Earn {
     private String title;
 
     @Column
-    private String description;
-
-    @Column
     private double reward;
 
     @Enumerated(EnumType.STRING)
@@ -38,4 +35,7 @@ public class Earn {
 
     @Column(name = "follow_link")
     private String followLink;
+
+    @Column(name = "channel_id")
+    private String channelId;
 }

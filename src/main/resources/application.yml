@@ -16,20 +16,10 @@ spring:
       hibernate:
         default_schema: prod
         dialect: org.hibernate.dialect.PostgreSQLDialect
+        connection:
+          characterEncoding: utf8
+          useUnicode: true
     open-in-view: false
-
-#  jpa:
-#    open-in-view: false
-#    properties:
-#      hibernate:
-#        default_schema: bottle_up_test
-#        dialect: org.hibernate.dialect.PostgreSQLDialect
-
-#  sql:
-#    init:
-#      mode: never
-##      data-locations: classpath:data.sql
-##      schema-locations: classpath:schema.sql
 
 security:
   jwt:

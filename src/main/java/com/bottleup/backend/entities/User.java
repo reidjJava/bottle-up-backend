@@ -61,7 +61,7 @@ public class User {
     private double referrerClaimedBottles;
 
     @Column(name = "complete_earns")
-    @OneToMany(
+    @ManyToMany(
             cascade = CascadeType.ALL,
             fetch = FetchType.EAGER
     )

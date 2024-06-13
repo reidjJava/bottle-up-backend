@@ -1,9 +1,8 @@
 package com.bottleup.backend.controllers;
 
 import com.bottleup.backend.dto.earn.EarnDto;
-import com.bottleup.backend.dto.earn.EarnResponseResult;
 import com.bottleup.backend.dto.earn.TaskDto;
-import com.bottleup.backend.dto.earn.TaskType;
+import com.bottleup.backend.dto.user.UserInfo;
 import com.bottleup.backend.service.EarnService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.MediaType;
@@ -20,7 +19,7 @@ public class EarnController {
     private final EarnService earnService;
 
     @PostMapping("/check_task")
-    public ResponseEntity<EarnResponseResult> checkTask(@RequestBody TaskDto taskDto) {
+    public ResponseEntity<UserInfo> checkTask(@RequestBody TaskDto taskDto) {
         return ResponseEntity.ok(earnService.checkTask(taskDto));
     }
 

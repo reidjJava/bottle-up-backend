@@ -35,7 +35,7 @@ public class UpgradeService {
             userRepository.save(user);
             return userService.getUserInfo();
         } else {
-            throw new WebAppException("Insufficient funds or no next upgrade available", HttpStatus.BAD_REQUEST);
+            throw new WebAppException("You don't have enough coins", HttpStatus.BAD_REQUEST);
         }
     }
 
