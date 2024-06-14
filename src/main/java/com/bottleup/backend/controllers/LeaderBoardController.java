@@ -1,7 +1,6 @@
 package com.bottleup.backend.controllers;
 
 import com.bottleup.backend.dto.leader_board.LeaderDto;
-import com.bottleup.backend.dto.user.UserInfo;
 import com.bottleup.backend.service.UserService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.MediaType;

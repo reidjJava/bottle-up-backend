@@ -7,13 +7,12 @@ import com.bottleup.backend.dto.user.UserInfo;
 import com.bottleup.backend.entities.Earn;
 import com.bottleup.backend.entities.User;
 import com.bottleup.backend.exception.WebAppException;
-import com.bottleup.backend.mappers.EarnMapper;
 import com.bottleup.backend.repositories.EarnRepository;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import lombok.val;
+import org.springframework.data.domain.Sort;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 
@@ -41,8 +40,6 @@ public class EarnService {
 
     private final EarnRepository earnRepository;
 
-    private final EarnMapper earnMapper;
-
     public UserInfo checkTask(TaskDto taskDto) {
         User user = userService.getCurrentUserOrThrow();
         if (user.getCompleteEarns().stream().anyMatch(earn -> Objects.equals(earn.getId(), taskDto.taskId()))) {
@@ -58,7 +55,7 @@ public class EarnService {
 
     public List<EarnDto> earnList() {
         User user = userService.getCurrentUserOrThrow();
-        return earnRepository.findAll().stream()
+        return earnRepository.findAll(Sort.by(Sort.Direction.ASC, "id")).stream()
                 .map(earn -> EarnDto.builder()
                         .id(earn.getId())
                         .title(earn.getTitle())
@@ -131,9 +128,9 @@ public class EarnService {
                     userService.save(user);
 
                     return userService.getUserInfo();
+                } else {
+                    throw new WebAppException("Subscribe to the channel", HttpStatus.NOT_FOUND);
                 }
-            } else {
-                throw new WebAppException("Subscribe to the channel", HttpStatus.NOT_FOUND);
             }
         } catch (IOException | InterruptedException e) {
             log.error(e.getMessage());

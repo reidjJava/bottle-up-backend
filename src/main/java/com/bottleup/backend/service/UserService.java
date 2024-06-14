@@ -30,6 +30,7 @@ import java.util.stream.IntStream;
 @Slf4j
 @Service
 @RequiredArgsConstructor
+@Transactional
 public class UserService {
 
     private final UserRepository userRepository;
@@ -117,7 +118,6 @@ public class UserService {
         }
     }
 
-    @Transactional
     public UserInfo getUserInfo() {
         User user = getCurrentUserOrThrow();
         List<User> usersInLeague = userRepository.findUsersInLeagueOrderedByTokenBalance(user.getUpgrade().getName());
@@ -141,7 +141,6 @@ public class UserService {
                 .build();
     }
 
-    @Transactional
     public List<LeaderDto> getLeaderboard(String league) {
         List<User> users = userRepository.findTop100ByTokenBalanceAndLeague(league, PageRequest.of(0, 100));
         return users.stream()
@@ -158,7 +157,6 @@ public class UserService {
         return userRepository.countByFollowingCode(user.getInvitationCode());
     }
 
-    @Transactional
     public void save(User user) {
         userRepository.save(user);
     }

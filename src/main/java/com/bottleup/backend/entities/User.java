@@ -11,8 +11,10 @@ import java.util.List;
 @Builder
 @NoArgsConstructor
 @AllArgsConstructor
-@Table(name = "users")
-
+@Table(name = "users", indexes = {
+        @Index(name = "following_code_index", columnList = "following_code"),
+        @Index(name = "token_balance_index", columnList = "token_balance"),
+})
 @Entity
 public class User {
 

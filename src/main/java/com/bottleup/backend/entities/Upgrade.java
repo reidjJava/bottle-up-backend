@@ -1,9 +1,6 @@
 package com.bottleup.backend.entities;
 
-import jakarta.persistence.Column;
-import jakarta.persistence.Entity;
-import jakarta.persistence.Id;
-import jakarta.persistence.Table;
+import jakarta.persistence.*;
 import lombok.*;
 
 
@@ -12,7 +9,10 @@ import lombok.*;
 @Builder
 @NoArgsConstructor
 @AllArgsConstructor
-@Table(name = "upgrades")
+@Table(name = "upgrades", indexes = {
+        @Index(name = "name_index_upgrades", columnList = "name"),
+        @Index(name = "id_index_upgrades", columnList = "id")
+})
 
 @Entity
 public class Upgrade {

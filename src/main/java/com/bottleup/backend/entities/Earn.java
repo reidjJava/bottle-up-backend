@@ -4,12 +4,16 @@ import com.bottleup.backend.dto.earn.TaskType;
 import jakarta.persistence.*;
 import lombok.*;
 
+import java.util.Date;
+
 @Getter
 @Setter
 @Builder
 @NoArgsConstructor
 @AllArgsConstructor
-@Table(name = "earns")
+@Table(name = "earns", indexes = {
+        @Index(name = "id_index_earns", columnList = "id")
+})
 
 @Entity
 public class Earn {
@@ -38,4 +42,7 @@ public class Earn {
 
     @Column(name = "channel_id")
     private String channelId;
+
+    @Column(name = "task_completion_time")
+    private Date taskCompletionTime;
 }
