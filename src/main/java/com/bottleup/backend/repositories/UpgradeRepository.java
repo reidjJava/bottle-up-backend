@@ -1,13 +1,12 @@
 package com.bottleup.backend.repositories;
 
 import com.bottleup.backend.entities.Upgrade;
-import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.repository.reactive.ReactiveCrudRepository;
+import reactor.core.publisher.Mono;
 
-import java.util.Optional;
+public interface UpgradeRepository extends ReactiveCrudRepository<Upgrade, Long> {
 
-public interface UpgradeRepository extends JpaRepository<Upgrade, Long> {
+    Mono<Upgrade> findFirstByOrderByUpgradeIdAsc();
 
-    Optional<Upgrade> findFirstByOrderByUpgradeIdAsc();
-
-    Optional<Upgrade> findFirstByUpgradeIdGreaterThanOrderByUpgradeId(Long upgradeId);
+    Mono<Upgrade> findFirstByUpgradeIdGreaterThanOrderByUpgradeId(Long upgradeId);
 }

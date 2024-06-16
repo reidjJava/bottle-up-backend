@@ -4,22 +4,17 @@ server:
     include-message: always
 
 spring:
-  datasource:
-    url: jdbc:postgresql://45.92.177.75:5432/bottleup
+  r2dbc:
+    url: r2dbc:postgresql://45.92.177.75:5432/bottleup?currentSchema=prod
     username: reidj
     password: _eD?mhvI7yw&4y99
 
-  jpa:
-    hibernate:
-      ddl-auto: update
-    properties:
-      hibernate:
-        default_schema: prod
-        dialect: org.hibernate.dialect.PostgreSQLDialect
-        connection:
-          characterEncoding: utf8
-          useUnicode: true
-    open-in-view: false
+  liquibase:
+    enabled: true
+    change-log: classpath:changelog.xml
+    url: jdbc:postgresql://45.92.177.75:5432/bottleup?currentSchema=prod
+    user: reidj
+    password: _eD?mhvI7yw&4y99
 
 security:
   jwt:
@@ -35,21 +30,12 @@ user-flow:
   user-claim: telegramId
   token-duration: 60d
 
-telegram:
-  bot-token: '7147459873:AAHWk_JxHh5pkwCwICL52GlvEcay0jKK6JU'
-  api-url: 'https://api.telegram.org/bot'
-
 reward:
   base-mining-reward: 1
   reward-percentage: 0.12
   max-hours-for-reward: 6
   third-tier-reward-percentage: 0.03
 
-management:
-  endpoints:
-    web:
-      exposure:
-        include: 'health, metrics, prometheus'
-  endpoint:
-    health:
-      show-details: always
+telegram:
+  bot-token: '7147459873:AAHWk_JxHh5pkwCwICL52GlvEcay0jKK6JU'
+  api-url: 'https://api.telegram.org/bot'

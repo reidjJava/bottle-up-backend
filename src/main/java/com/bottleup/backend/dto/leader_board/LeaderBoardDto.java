@@ -4,7 +4,7 @@ import com.fasterxml.jackson.annotation.JsonProperty;
 import lombok.Builder;
 
 @Builder
-public record LeaderDto(
+public record LeaderBoardDto(
         String name,
         @JsonProperty("token_balance")
         double tokenBalance,

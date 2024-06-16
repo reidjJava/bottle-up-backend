@@ -1,8 +1,10 @@
 package com.bottleup.backend.entities;
 
 import com.bottleup.backend.dto.earn.TaskType;
-import jakarta.persistence.*;
 import lombok.*;
+import org.springframework.data.annotation.Id;
+import org.springframework.data.relational.core.mapping.Column;
+import org.springframework.data.relational.core.mapping.Table;
 
 import java.util.Date;
 
@@ -11,38 +13,32 @@ import java.util.Date;
 @Builder
 @NoArgsConstructor
 @AllArgsConstructor
-@Table(name = "earns", indexes = {
-        @Index(name = "id_index_earns", columnList = "id")
-})
-
-@Entity
+@Table(name = "earns")
 public class Earn {
 
     @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
     @Column
     private String title;
 
     @Column
-    private double reward;
+    private Float reward;
 
-    @Enumerated(EnumType.STRING)
     @Column
     private TaskType taskType;
 
     private String platform;
 
     @Column
-    private Integer requiredCount; // Количество друзей для задания "пригласить друзей"
+    private Integer requiredCount;
 
-    @Column(name = "follow_link")
+    @Column("follow_link")
     private String followLink;
 
-    @Column(name = "channel_id")
+    @Column("channel_id")
     private String channelId;
 
-    @Column(name = "task_completion_time")
+    @Column("task_completion_time")
     private Date taskCompletionTime;
 }

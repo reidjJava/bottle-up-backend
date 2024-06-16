@@ -1,14 +1,18 @@
 package com.bottleup.backend.service;
 
+import com.bottleup.backend.dto.exchange.ExchangeRequest;
 import com.bottleup.backend.dto.user.UserInfo;
-import com.bottleup.backend.entities.User;
 import com.bottleup.backend.exception.WebAppException;
+import com.bottleup.backend.repositories.UpgradeRepository;
 import com.bottleup.backend.repositories.UserRepository;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
+import reactor.core.publisher.Mono;
+
+import java.time.ZoneId;
+import java.util.Date;
 
 @Slf4j
 @Service
@@ -18,33 +22,39 @@ public class ExchangeService {
     private static final int BOTTLES_PER_TOKEN = 50;
 
     private final UserRepository userRepository;
+    private final UpgradeRepository upgradeRepository;
     private final UserService userService;
 
-    @Transactional
-    public UserInfo exchangeBottlesForTokens(double bottles) {
-        User user = userService.getCurrentUserOrThrow();
+    public Mono<UserInfo> exchangeBottlesForTokens(ExchangeRequest exchangeRequest) {
+        return userService.getCurrentUserOrThrow()
+                .flatMap(user -> {
+                    float bottles = exchangeRequest.bottles();
 
-        if (user.getBottles() < bottles) {
-            throw new WebAppException("Not enough bottles", HttpStatus.BAD_REQUEST);
-        }
+                    if (user.getBottles() < bottles) {
+                        return Mono.error(new WebAppException("Not enough bottles", HttpStatus.BAD_REQUEST));
+                    }
 
-        double tokenBalance = bottles / BOTTLES_PER_TOKEN;
+                    return upgradeRepository.findById(user.getUpgradeId())
+                            .flatMap(upgrade -> {
+                                float tokenBalance = bottles / BOTTLES_PER_TOKEN;
 
-        user.setBottles(user.getBottles() - bottles);
-        user.setTokenBalance(user.getTokenBalance() + tokenBalance);
+                                user.setBottles(user.getBottles() - bottles);
+                                user.setTokenBalance(user.getTokenBalance() + tokenBalance);
 
-        userRepository.save(user);
-
-        return UserInfo.builder()
-                .login(user.getLogin())
-                .name(user.getName())
-                .bottles(user.getBottles())
-                .telegramId(user.getTelegramId())
-                .lastClaimTime(user.getLastClaimTime())
-                .miningSpeed(user.getUpgrade().getMiningSpeed())
-                .tokenBalance(user.getTokenBalance())
-                .league(user.getUpgrade().getName())
-                .invitationCode(user.getInvitationCode())
-                .build();
+                                return userRepository.save(user)
+                                        .map(savedUser -> UserInfo.builder()
+                                                .login(savedUser.getLogin())
+                                                .name(savedUser.getName())
+                                                .bottles(savedUser.getBottles())
+                                                .telegramId(savedUser.getTelegramId())
+                                                .lastClaimTime(Date.from(user.getLastClaimTime().atZone(ZoneId.systemDefault()).toInstant()))
+                                                .miningSpeed(upgrade.getMiningSpeed())
+                                                .tokenBalance(savedUser.getTokenBalance())
+                                                .league(upgrade.getName())
+                                                .invitationCode(savedUser.getInvitationCode())
+                                                .build()
+                                        );
+                            });
+                });
     }
 }

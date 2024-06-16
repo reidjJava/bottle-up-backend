@@ -5,6 +5,7 @@ import com.auth0.jwt.JWT;
 import com.auth0.jwt.JWTCreator;
 import com.auth0.jwt.JWTVerifier;
 import com.auth0.jwt.algorithms.Algorithm;
+import com.auth0.jwt.exceptions.JWTVerificationException;
 import com.auth0.jwt.interfaces.DecodedJWT;
 import com.bottleup.backend.configs.properties.UserFlowProperties;
 import com.bottleup.backend.dto.user.UserDto;
@@ -13,9 +14,11 @@ import com.github.benmanes.caffeine.cache.Caffeine;
 import jakarta.annotation.PostConstruct;
 import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.security.authentication.BadCredentialsException;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.Authentication;
 import org.springframework.stereotype.Component;
+import reactor.core.publisher.Mono;
 
 import java.util.Collections;
 import java.util.Date;
@@ -54,29 +57,36 @@ public class UserAuthProvider {
             jwtCreator.withIssuer(dto.getLogin());
         }
 
+//        return Mono.fromCallable(() -> jwtCreator.sign(signingAlgorithm));
+
         return jwtCreator.sign(signingAlgorithm);
     }
 
-    public Authentication validateToken(String token) {
-        JWTVerifier jwtVerifier = JWT.require(signingAlgorithm).build();
-        DecodedJWT decodedJWT = jwtVerifier.verify(token);
+    public Mono<Authentication> validateToken(String token) {
+        try {
+            JWTVerifier jwtVerifier = JWT.require(signingAlgorithm).build();
+            DecodedJWT decodedJWT = jwtVerifier.verify(token);
 
-        String issuer = decodedJWT.getIssuer();
-        String telegramId = decodedJWT.getClaim(userFlowProperties.getUserClaim()).asString();
-        String name = decodedJWT.getClaim(userFlowProperties.getUserClaim()).asString();
+            String issuer = decodedJWT.getIssuer();
+            String telegramId = decodedJWT.getClaim(userFlowProperties.getUserClaim()).asString();
+            String name = decodedJWT.getClaim(userFlowProperties.getUserClaim()).asString();
 
-        UserDto.UserDtoBuilder userDtoBuilder = UserDto.builder()
-                .telegramId(telegramId)
-                .name(name);
+            UserDto.UserDtoBuilder userDtoBuilder = UserDto.builder()
+                    .telegramId(telegramId)
+                    .name(name);
 
-        if (issuer != null) {
-            userDtoBuilder.login(issuer);
-            online.put(issuer, 0L);
+            if (issuer != null) {
+                userDtoBuilder.login(issuer);
+                online.put(issuer, 0L);
+            }
+
+            UserDto userDto = userDtoBuilder.build();
+
+            Authentication authentication = new UsernamePasswordAuthenticationToken(userDto, null, Collections.emptyList());
+            return Mono.just(authentication);
+        } catch (JWTVerificationException e) {
+            return Mono.error(new BadCredentialsException("Invalid token", e));
         }
-
-        UserDto userDto = userDtoBuilder.build();
-
-        return new UsernamePasswordAuthenticationToken(userDto, null, Collections.emptyList());
     }
 
     public Long getOnline() {

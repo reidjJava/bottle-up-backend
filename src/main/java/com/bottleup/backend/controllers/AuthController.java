@@ -4,15 +4,13 @@ import com.bottleup.backend.dto.user.SignUpDto;
 import com.bottleup.backend.dto.user.UserCredentialsDto;
 import com.bottleup.backend.dto.user.UserDto;
 import com.bottleup.backend.service.UserService;
-import jakarta.servlet.http.HttpServletRequest;
 import lombok.RequiredArgsConstructor;
-import org.springframework.http.ResponseEntity;
+import org.springframework.http.server.reactive.ServerHttpRequest;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestHeader;
 import org.springframework.web.bind.annotation.RestController;
-
-import java.net.URI;
+import reactor.core.publisher.Mono;
 
 @RestController
 @RequiredArgsConstructor
@@ -24,19 +22,18 @@ public class AuthController {
     private final UserService userService;
 
     @PostMapping("/login")
-    public ResponseEntity<UserDto> login(@RequestBody UserCredentialsDto credentialsDto) {
-        return ResponseEntity.ok(userService.secureLogin(credentialsDto));
+    public Mono<UserDto> login(@RequestBody UserCredentialsDto credentialsDto) {
+        return userService.secureLogin(credentialsDto);
     }
 
     @PostMapping("/register")
-    public ResponseEntity<UserDto> register(
+    public Mono<?> register(
             @RequestBody SignUpDto signUpDto,
             @RequestHeader(value = IP_HEADER, required = false) String ip,
             @RequestHeader(value = COUNTRY_HEADER, required = false) String countyCode,
-            HttpServletRequest request
+            ServerHttpRequest request
     ) {
-        String remoteIp = ip == null ? request.getRemoteAddr() : ip;
-        UserDto user = userService.register(signUpDto, remoteIp, countyCode);
-        return ResponseEntity.created(URI.create("/users/" + user.getId())).body(user);
+        String remoteIp = ip == null ? request.getRemoteAddress().getHostString() : ip;
+        return userService.register(signUpDto, remoteIp, countyCode);
     }
 }

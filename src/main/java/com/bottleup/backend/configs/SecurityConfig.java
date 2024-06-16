@@ -3,36 +3,45 @@ package com.bottleup.backend.configs;
 import lombok.RequiredArgsConstructor;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
-import org.springframework.security.config.annotation.web.builders.HttpSecurity;
-import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
-import org.springframework.security.config.annotation.web.configurers.AbstractHttpConfigurer;
-import org.springframework.security.config.http.SessionCreationPolicy;
-import org.springframework.security.web.SecurityFilterChain;
-import org.springframework.security.web.authentication.www.BasicAuthenticationFilter;
+import org.springframework.security.authentication.ReactiveAuthenticationManager;
+import org.springframework.security.config.annotation.web.reactive.EnableWebFluxSecurity;
+import org.springframework.security.config.web.server.SecurityWebFiltersOrder;
+import org.springframework.security.config.web.server.ServerHttpSecurity;
+import org.springframework.security.web.server.SecurityWebFilterChain;
+import org.springframework.security.web.server.authentication.AuthenticationWebFilter;
 
-@EnableWebSecurity
+@EnableWebFluxSecurity
 @RequiredArgsConstructor
-@Configuration(proxyBeanMethods = false)
+@Configuration()
 public class SecurityConfig {
 
     private final UserAuthProvider userAuthProvider;
 
     @Bean
-    public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
-        http.csrf(AbstractHttpConfigurer::disable)
-                .addFilterBefore(new JwtAuthFilter(userAuthProvider), BasicAuthenticationFilter.class)
-                .sessionManagement(configurer -> configurer.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
+    public SecurityWebFilterChain filterChain(ServerHttpSecurity http) {
+        return http
+                .csrf(ServerHttpSecurity.CsrfSpec::disable)
+                .authorizeExchange(authorize -> authorize.pathMatchers(
+                                "/login",
+                                "/register",
+                                "/actuator/prometheus",
+                                "/actuator/monitoring/metrics"
+                        ).permitAll()
+                        .anyExchange()
+                        .authenticated())
+                .addFilterAt(authenticationFilter(), SecurityWebFiltersOrder.AUTHENTICATION)
+                .build();
+    }
 
-                .authorizeHttpRequests(authorize ->
-                        authorize.requestMatchers(
-                                        "/login",
-                                        "/register",
-                                        "/actuator/prometheus",
-                                        "/actuator/monitoring/metrics"
-                                ).permitAll()
-                                .anyRequest()
-                                .authenticated()
-                );
-        return http.build();
+    @Bean
+    public AuthenticationWebFilter authenticationFilter() {
+        AuthenticationWebFilter filter = new AuthenticationWebFilter(authenticationManager());
+        filter.setServerAuthenticationConverter(new JwtAuthenticationConverter(userAuthProvider));
+        return filter;
+    }
+
+    @Bean
+    public ReactiveAuthenticationManager authenticationManager() {
+        return new JwtAuthenticationManager(userAuthProvider);
     }
 }

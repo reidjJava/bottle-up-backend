@@ -12,14 +12,14 @@ public record UserInfo(
         @JsonProperty("telegram_id")
         String telegramId,
         @JsonProperty("token_balance")
-        double tokenBalance,
-        double bottles,
+        Float tokenBalance,
+        Float bottles,
         @JsonProperty("invitation_code")
         String invitationCode,
         int rank,
         String league,
         @JsonProperty("referrer_claimed_bottles")
-        double referrerClaimedBottles,
+        Float referrerClaimedBottles,
         @JsonProperty("last_claim_time")
         Date lastClaimTime,
         @JsonProperty("mining_speed")

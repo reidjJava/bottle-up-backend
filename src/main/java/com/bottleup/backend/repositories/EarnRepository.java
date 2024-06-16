@@ -1,14 +1,11 @@
 package com.bottleup.backend.repositories;
 
 import com.bottleup.backend.entities.Earn;
-import org.jetbrains.annotations.NotNull;
 import org.springframework.data.domain.Sort;
-import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.repository.reactive.ReactiveCrudRepository;
+import reactor.core.publisher.Flux;
 
-import java.util.List;
+public interface EarnRepository extends ReactiveCrudRepository<Earn, Long> {
 
-public interface EarnRepository extends JpaRepository<Earn, Long> {
-
-    @NotNull
-    List<Earn> findAll(@NotNull Sort sort);
+    Flux<Earn> findAll(Sort sort);
 }

@@ -6,8 +6,8 @@ import com.bottleup.backend.dto.user.UserInfo;
 import com.bottleup.backend.service.EarnService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.MediaType;
-import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
+import reactor.core.publisher.Mono;
 
 import java.util.List;
 
@@ -19,12 +19,12 @@ public class EarnController {
     private final EarnService earnService;
 
     @PostMapping("/check_task")
-    public ResponseEntity<UserInfo> checkTask(@RequestBody TaskDto taskDto) {
-        return ResponseEntity.ok(earnService.checkTask(taskDto));
+    public Mono<UserInfo> checkTask(@RequestBody TaskDto taskDto) {
+        return earnService.checkTask(taskDto);
     }
 
     @GetMapping("/list")
-    public ResponseEntity<List<EarnDto>> list() {
-        return ResponseEntity.ok(earnService.earnList());
+    public Mono<List<EarnDto>> list() {
+        return earnService.earnList();
     }
 }

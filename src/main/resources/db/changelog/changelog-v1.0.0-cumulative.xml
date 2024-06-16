@@ -1,0 +1,99 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+        xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+                      http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-4.24.xsd"
+        objectQuotingStrategy="QUOTE_ONLY_RESERVED_WORDS">
+    <changeSet id="2024-06-15-01" author="reidjJava@gmail.com">
+        <createTable tableName="users">
+            <column autoIncrement="true" name="id" type="BIGINT">
+                <constraints nullable="false" primaryKey="true"/>
+            </column>
+            <column name="name" type="VARCHAR(255)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="telegram_id" type="VARCHAR(15)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="login" type="VARCHAR(255)"/>
+            <column name="ip" type="VARCHAR(55)"/>
+            <column name="country_code" type="VARCHAR(55)"/>
+            <column name="following_code" type="VARCHAR(55)"/>
+            <column name="invitation_code" type="VARCHAR(8)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="registration_date" type="TIMESTAMP">
+                <constraints nullable="false"/>
+            </column>
+            <column name="token_balance" type="FLOAT">
+                <constraints nullable="false"/>
+            </column>
+            <column name="bottles" type="FLOAT">
+                <constraints nullable="false"/>
+            </column>
+            <column name="last_claim_time" type="TIMESTAMP">
+                <constraints nullable="false"/>
+            </column>
+            <column name="referrer_claimed_bottles" type="FLOAT">
+                <constraints nullable="false"/>
+            </column>
+            <column name="upgrade_id" type="BIGINT">
+                <constraints nullable="false"/>
+            </column>
+            <column name="complete_earns" type="TEXT"/>
+        </createTable>
+        <createTable tableName="user_complete_earns">
+            <column name="user_id" type="BIGINT">
+                <constraints nullable="false"/>
+            </column>
+            <column name="earn_id" type="BIGINT">
+                <constraints nullable="false"/>
+            </column>
+        </createTable>
+        <createTable tableName="upgrades">
+            <column autoIncrement="true" name="id" type="BIGINT">
+                <constraints nullable="false" primaryKey="true" primaryKeyName="pk_upgrades"/>
+            </column>
+            <column name="name" type="VARCHAR(255)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="price" type="FLOAT">
+                <constraints nullable="false"/>
+            </column>
+            <column name="mining_speed" type="FLOAT">
+                <constraints nullable="false"/>
+            </column>
+        </createTable>
+        <createTable tableName="earns">
+            <column name="id" type="BIGINT" autoIncrement="true">
+                <constraints nullable="false" primaryKey="true"/>
+            </column>
+            <column name="title" type="VARCHAR(255)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="reward" type="FLOAT">
+                <constraints nullable="false"/>
+            </column>
+            <column name="task_type" type="VARCHAR(255)">
+                <constraints nullable="false"/>
+            </column>
+            <column name="platform" type="VARCHAR(255)"/>
+            <column name="required_count" type="INTEGER"/>
+            <column name="follow_link" type="VARCHAR(255)"/>
+            <column name="channel_id" type="VARCHAR(255)"/>
+        </createTable>
+    </changeSet>
+    <changeSet id="2024-06-15-02" author="reidjJava@gmail.com">
+        <addForeignKeyConstraint baseTableName="user_complete_earns"
+                                 baseColumnNames="user_id"
+                                 referencedTableName="users"
+                                 referencedColumnNames="id"
+                                 onDelete="CASCADE" constraintName="FK_USER_ID_ON_COMPLETE_EARNS"/>
+        <addForeignKeyConstraint baseTableName="user_complete_earns"
+                                 baseColumnNames="earn_id"
+                                 referencedTableName="earns"
+                                 referencedColumnNames="id"
+                                 onDelete="CASCADE" constraintName="FK_EARN_ID_ON_COMPLETE_EARNS"/>
+    </changeSet>
+</databaseChangeLog>

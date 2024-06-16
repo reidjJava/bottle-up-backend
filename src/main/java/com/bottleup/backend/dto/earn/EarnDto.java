@@ -7,7 +7,6 @@ import lombok.Builder;
 public record EarnDto(
         Long id,
         String title,
-        String description,
         double reward,
         @JsonProperty("task_type")
         TaskType taskType,

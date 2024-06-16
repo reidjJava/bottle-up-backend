@@ -1,32 +1,28 @@
 package com.bottleup.backend.entities;
 
-import jakarta.persistence.*;
 import lombok.*;
-
+import org.springframework.data.annotation.Id;
+import org.springframework.data.relational.core.mapping.Column;
+import org.springframework.data.relational.core.mapping.Table;
 
 @Getter
 @Setter
 @Builder
 @NoArgsConstructor
 @AllArgsConstructor
-@Table(name = "upgrades", indexes = {
-        @Index(name = "name_index_upgrades", columnList = "name"),
-        @Index(name = "id_index_upgrades", columnList = "id")
-})
-
-@Entity
+@Table(name = "upgrades")
 public class Upgrade {
 
     @Id
-    @Column(name = "id")
+    @Column("id")
     private Long upgradeId;
 
     @Column
     private String name;
 
-    @Column(nullable = false)
+    @Column()
     private Float price;
 
-    @Column(name = "mining_speed")
+    @Column("mining_speed")
     private Float miningSpeed;
 }

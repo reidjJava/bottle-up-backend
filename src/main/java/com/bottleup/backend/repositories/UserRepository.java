@@ -2,30 +2,28 @@ package com.bottleup.backend.repositories;
 
 import com.bottleup.backend.entities.User;
 import org.springframework.data.domain.Pageable;
-import org.springframework.data.jpa.repository.JpaRepository;
-import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.r2dbc.repository.Query;
 import org.springframework.data.repository.query.Param;
+import org.springframework.data.repository.reactive.ReactiveCrudRepository;
+import reactor.core.publisher.Flux;
+import reactor.core.publisher.Mono;
 
-import java.util.List;
-import java.util.Optional;
+public interface UserRepository extends ReactiveCrudRepository<User, Long> {
 
-public interface UserRepository extends JpaRepository<User, Long> {
+    @Query("SELECT * FROM users WHERE telegram_id = :telegramId")
+    Mono<User> findByTelegramId(String telegramId);
 
-    Optional<User> findByTelegramId(String telegramId);
+    @Query("SELECT u.* FROM users u JOIN upgrades up ON u.upgrade_id = up.id WHERE up.name = :league ORDER BY u.token_balance DESC")
+    Flux<User> findUsersInLeagueOrderedByTokenBalance(@Param("league") String league);
 
-    @Query("SELECT COUNT(u) FROM User u WHERE u.followingCode = :followingCode")
-    int countByFollowingCode(String followingCode);
+    @Query("SELECT * FROM users u JOIN upgrades up ON u.upgrade_id = up.id WHERE up.name = :league ORDER BY u.token_balance DESC LIMIT 100")
+    Flux<User> findTop100ByTokenBalanceAndLeague(String league, Pageable pageable);
 
-    @Query("SELECT u from User u WHERE u.followingCode IN :followingCode")
-    List<User> findAllByFollowingCode(String followingCode);
+    Mono<User> findByInvitationCode(String invitationCode);
 
-    Optional<User> findByInvitationCode(String invitationCode);
+    @Query("SELECT * FROM users u WHERE u.following_code = :followingCode")
+    Flux<User> findAllByFollowingCode(@Param("followingCode") String followingCode);
 
-    @Query("SELECT u FROM User u WHERE u.upgrade.name = :league ORDER BY u.tokenBalance DESC")
-    List<User> findTop100ByTokenBalanceAndLeague(@Param("league") String league, Pageable pageable);
-
-    @Query("SELECT u FROM User u WHERE u.upgrade.name = :league ORDER BY u.tokenBalance DESC")
-    List<User> findUsersInLeagueOrderedByTokenBalance(@Param("league") String league);
-
-    Long countUsersByFollowingCodeIsNotNull();
+    @Query("SELECT COUNT(*) FROM users WHERE following_code = :followingCode")
+    Mono<Integer> countByFollowingCode(String followingCode);
 }

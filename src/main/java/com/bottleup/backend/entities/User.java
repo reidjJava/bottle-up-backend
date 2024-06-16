@@ -1,9 +1,12 @@
 package com.bottleup.backend.entities;
 
-import jakarta.persistence.*;
 import lombok.*;
+import org.springframework.data.annotation.Id;
+import org.springframework.data.relational.core.mapping.Column;
+import org.springframework.data.relational.core.mapping.Table;
 
-import java.util.Date;
+import java.time.LocalDateTime;
+import java.util.ArrayList;
 import java.util.List;
 
 @Getter
@@ -11,61 +14,52 @@ import java.util.List;
 @Builder
 @NoArgsConstructor
 @AllArgsConstructor
-@Table(name = "users", indexes = {
-        @Index(name = "following_code_index", columnList = "following_code"),
-        @Index(name = "token_balance_index", columnList = "token_balance"),
-})
-@Entity
+@Table(name = "users")
 public class User {
 
     @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    @Column("id")
     private Long id;
 
-    @Column
+    @Column("name")
     private String name;
 
-    @Column(name = "telegram_id")
+    @Column("telegram_id")
     private String telegramId;
 
-    @Column
+    @Column("login")
     private String login;
 
-    @Column
+    @Column("ip")
     private String ip;
 
-    @Column(name = "country_code")
+    @Column("country_code")
     private String countryCode;
 
-    @Column(name = "following_code", length = 8)
+    @Column("following_code")
     private String followingCode;
 
-    @Column(name = "invitation_code", length = 8, nullable = false)
+    @Column("invitation_code")
     private String invitationCode;
 
-    @Column(name = "registration_date", nullable = false)
-    private Date registrationDate;
+    @Column("registration_date")
+    private LocalDateTime registrationDate;
 
-    @Column(name = "token_balance")
-    private double tokenBalance;
+    @Column("token_balance")
+    private Float tokenBalance;
 
-    @Column
-    private double bottles;
+    @Column("bottles")
+    private Float bottles;
 
-    @ManyToOne(fetch = FetchType.EAGER)
-    @JoinColumn(name = "upgrade_id")
-    private Upgrade upgrade;
+    @Column("upgrade_id")
+    private Long upgradeId;
 
-    @Column(name = "last_claim_time")
-    private Date lastClaimTime;
+    @Column("last_claim_time")
+    private LocalDateTime lastClaimTime;
 
-    @Column(name = "referrer_claimed_bottles")
-    private double referrerClaimedBottles;
+    @Column("referrer_claimed_bottles")
+    private Float referrerClaimedBottles;
 
-    @Column(name = "complete_earns")
-    @ManyToMany(
-            cascade = CascadeType.ALL,
-            fetch = FetchType.EAGER
-    )
-    private List<Earn> completeEarns;
+    @Column("complete_earns")
+    private List<Long> completeEarns = new ArrayList<>();
 }

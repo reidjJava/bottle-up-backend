@@ -1,7 +1,5 @@
-package com.bottleup.backend.dto.referal;
+package com.bottleup.backend.dto.referral;
 
 import com.fasterxml.jackson.annotation.JsonProperty;
-import lombok.Builder;
 
-@Builder
 public record ReferralCodeDto(@JsonProperty("referral_code") String referralCode) { }

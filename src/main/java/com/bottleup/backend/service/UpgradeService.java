@@ -2,17 +2,17 @@ package com.bottleup.backend.service;
 
 import com.bottleup.backend.dto.user.UserInfo;
 import com.bottleup.backend.entities.Upgrade;
-import com.bottleup.backend.entities.User;
 import com.bottleup.backend.exception.WebAppException;
 import com.bottleup.backend.repositories.UpgradeRepository;
 import com.bottleup.backend.repositories.UserRepository;
-import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
+import reactor.core.publisher.Mono;
 
-import java.util.Optional;
+import java.time.ZoneId;
+import java.util.Date;
 
 @Slf4j
 @Service
@@ -23,30 +23,40 @@ public class UpgradeService {
     private final UserService userService;
     private final UpgradeRepository upgradeRepository;
 
-    @Transactional
-    public UserInfo upgradeToNextLevel() {
-        User user = userService.getCurrentUserOrThrow();
-        Upgrade currentUpgrade = user.getUpgrade();
-        Upgrade nextUpgrade = getNextUpgrade(currentUpgrade);
-
-        if (nextUpgrade != null && user.getTokenBalance() >= nextUpgrade.getPrice()) {
-            user.setTokenBalance(user.getTokenBalance() - nextUpgrade.getPrice());
-            user.setUpgrade(nextUpgrade);
-            userRepository.save(user);
-            return userService.getUserInfo();
-        } else {
-            throw new WebAppException("You don't have enough coins", HttpStatus.BAD_REQUEST);
-        }
+    public Mono<UserInfo> upgradeToNextLevel() {
+        return userService.getCurrentUserOrThrow()
+                .flatMap(user -> {
+                    if (user == null) {
+                        return Mono.error(new WebAppException("User not found", HttpStatus.UNAUTHORIZED));
+                    }
+                    return upgradeRepository.findById(user.getUpgradeId())
+                            .flatMap(currentUpgrade -> getNextUpgrade(currentUpgrade)
+                                    .flatMap(nextUpgrade -> {
+                                        if (user.getTokenBalance() >= nextUpgrade.getPrice()) {
+                                            user.setTokenBalance(user.getTokenBalance() - nextUpgrade.getPrice());
+                                            user.setUpgradeId(nextUpgrade.getUpgradeId());
+                                            return userRepository.save(user)
+                                                    .thenReturn(UserInfo.builder()
+                                                            .login(user.getLogin())
+                                                            .name(user.getName())
+                                                            .tokenBalance(user.getTokenBalance())
+                                                            .bottles(user.getBottles())
+                                                            .league(nextUpgrade.getName())
+                                                            .miningSpeed(nextUpgrade.getMiningSpeed())
+                                                            .telegramId(user.getTelegramId())
+                                                            .lastClaimTime(Date.from(user.getLastClaimTime().atZone(ZoneId.systemDefault()).toInstant()))
+                                                            .build());
+                                        } else {
+                                            return Mono.error(new WebAppException("You don't have enough coins", HttpStatus.BAD_REQUEST));
+                                        }
+                                    }));
+                });
     }
 
-    public Upgrade getNextUpgrade(Upgrade currentUpgrade) {
+    public Mono<Upgrade> getNextUpgrade(Upgrade currentUpgrade) {
         if (currentUpgrade == null) {
-            // Если у пользователя нет текущего улучшения, берем первое улучшение по порядку
-            return upgradeRepository.findFirstByOrderByUpgradeIdAsc().orElse(null);
+            return upgradeRepository.findFirstByOrderByUpgradeIdAsc();
         }
-
-        // Ищем следующее улучшение по ID
-        Optional<Upgrade> nextUpgradeOptional = upgradeRepository.findFirstByUpgradeIdGreaterThanOrderByUpgradeId(currentUpgrade.getUpgradeId());
-        return nextUpgradeOptional.orElse(null);
+        return upgradeRepository.findFirstByUpgradeIdGreaterThanOrderByUpgradeId(currentUpgrade.getUpgradeId());
     }
 }

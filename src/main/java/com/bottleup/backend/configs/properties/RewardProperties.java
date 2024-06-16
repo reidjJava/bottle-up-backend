@@ -10,8 +10,8 @@ import org.springframework.validation.annotation.Validated;
 @Configuration
 @ConfigurationProperties(prefix = "reward")
 public class RewardProperties {
-    private double rewardPercentage;
-    private double baseMiningReward;
+    private float rewardPercentage;
+    private float baseMiningReward;
     private long maxHoursForReward;
-    private double thirdTierRewardPercentage;
+    private float thirdTierRewardPercentage;
 }
