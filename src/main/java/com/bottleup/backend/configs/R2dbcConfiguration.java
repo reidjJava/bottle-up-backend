@@ -19,7 +19,6 @@ public class R2dbcConfiguration {
         List<Converter<?, ?>> converters = new ArrayList<>();
         converters.add(new LongListToStringConverter());
         converters.add(new StringToLongListConverter());
-        System.out.println(33333);
         return R2dbcCustomConversions.of(PostgresDialect.INSTANCE, converters);
     }
 }

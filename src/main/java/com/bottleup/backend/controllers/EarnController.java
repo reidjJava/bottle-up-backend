@@ -1,13 +1,12 @@
 package com.bottleup.backend.controllers;
 
-import com.bottleup.backend.dto.EventRequest;
+import com.bottleup.backend.dto.earn.EventDto;
+import com.bottleup.backend.dto.earn.EventRequest;
 import com.bottleup.backend.dto.earn.EarnDto;
 import com.bottleup.backend.dto.earn.TaskDto;
 import com.bottleup.backend.dto.user.UserInfo;
-import com.bottleup.backend.entities.Event;
 import com.bottleup.backend.service.EarnService;
 import com.bottleup.backend.service.EventService;
-import com.bottleup.backend.service.UserService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.MediaType;
 import org.springframework.web.bind.annotation.*;
@@ -35,13 +34,13 @@ public class EarnController {
     }
 
     @PostMapping("/send_event")
-    public Mono<Event> createEvent(@RequestBody EventRequest eventRequest) {
-        return eventService.createEvent(eventRequest.userId(), eventRequest.eventName(), Duration.ofHours(1));
+    public Mono<EventDto> createEvent(@RequestBody EventRequest eventRequest) {
+        return eventService.createEvent(eventRequest.userId(), eventRequest.earnId(), Duration.ofHours(1));
     }
 
     @GetMapping("/check_event_done")
-    public Mono<Boolean> checkEventDone(@RequestParam String userId, @RequestParam String eventName) {
-        return eventService.checkEventDone(userId, eventName);
+    public Mono<Boolean> checkEventDone(@RequestParam(name="user_id") Long userId, @RequestParam(name="earn_id") Long earnId) {
+        return eventService.checkEventDone(userId, earnId);
     }
 }
 
