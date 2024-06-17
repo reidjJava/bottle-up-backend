@@ -19,15 +19,24 @@ public class EventService {
     private final EventMapper eventMapper;
 
     public Mono<EventDto> createEvent(Long userId, Long earnId, Duration duration) {
-        EventDto eventDto = EventDto.builder()
-                .userId(userId)
-                .earnId(earnId)
-                .createdTime(LocalDateTime.now())
-                .completionTime(LocalDateTime.now().plus(duration))
-                .build();
-        Event event = eventMapper.toEvent(eventDto);
-
-        return eventRepository.save(event).map(savedEvent -> eventDto);
+        return eventRepository.findByUserIdAndEarnId(userId, earnId)
+                .flatMap(existingEvent -> {
+                    EventDto existingEventDto = eventMapper.toEventDto(existingEvent);
+                    return Mono.just(existingEventDto);
+                })
+                .switchIfEmpty(
+                        Mono.defer(() -> {
+                            EventDto eventDto = EventDto.builder()
+                                    .userId(userId)
+                                    .earnId(earnId)
+                                    .createdTime(LocalDateTime.now())
+                                    .completionTime(LocalDateTime.now().plus(duration))
+                                    .build();
+                            Event event = eventMapper.toEvent(eventDto);
+                            return eventRepository.save(event)
+                                    .map(savedEvent -> eventDto);
+                        })
+                );
     }
 
     public Mono<Boolean> checkEventDone(Long userId, Long earnId) {

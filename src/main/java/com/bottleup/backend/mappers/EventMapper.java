@@ -11,4 +11,7 @@ public interface EventMapper {
 
     @BeanMapping(unmappedTargetPolicy = ReportingPolicy.IGNORE)
     Event toEvent(EventDto eventDto);
+
+    @BeanMapping(unmappedTargetPolicy = ReportingPolicy.IGNORE)
+    EventDto toEventDto(Event event);
 }
