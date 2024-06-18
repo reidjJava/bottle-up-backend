@@ -49,6 +49,7 @@ public class RewardService {
 
                                 user.setBottles(user.getBottles() + balanceIncrease);
                                 user.setLastClaimTime(now);
+
                                 return userRepository.save(user)
                                         .subscribeOn(Schedulers.boundedElastic())
                                         .map(savedUser -> UserInfo.builder()
