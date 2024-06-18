@@ -68,7 +68,7 @@ public class UserService {
                     UserDto userDto = userMapper.toUserDto(savedUser);
                     userDto.setToken(userAuthProvider.createToken(userDto));
                     return userDto;
-                });
+                }).subscribeOn(Schedulers.boundedElastic());
     }
 
     public Mono<UserInfo> getUserInfo() {
@@ -99,6 +99,7 @@ public class UserService {
                         )
 
                 )
+                .subscribeOn(Schedulers.boundedElastic())
                 .switchIfEmpty(Mono.error(new WebAppException("User not found or unauthorized", HttpStatus.UNAUTHORIZED)));
     }
 
@@ -119,6 +120,7 @@ public class UserService {
                             .referrerClaimedBottles(user.getReferrerClaimedBottles())
                             .build());
                 })
+                .subscribeOn(Schedulers.boundedElastic())
                 .collectList();
     }
 

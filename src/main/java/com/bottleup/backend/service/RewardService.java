@@ -12,6 +12,7 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import reactor.core.publisher.Mono;
+import reactor.core.scheduler.Schedulers;
 
 import java.time.Duration;
 import java.time.LocalDateTime;
@@ -41,26 +42,29 @@ public class RewardService {
                     }
 
                     return upgradeRepository.findById(user.getUpgradeId())
+                            .subscribeOn(Schedulers.boundedElastic())
                             .flatMap(upgrade -> {
                                 float balanceIncrease = calculateBalanceIncrease(user, upgrade);
                                 updateReferrerChain(user, balanceIncrease);
 
-                                user.setBottles(balanceIncrease);
+                                user.setBottles(user.getBottles() + balanceIncrease);
                                 user.setLastClaimTime(now);
                                 return userRepository.save(user)
-                                        .thenReturn(UserInfo.builder()
-                                                .login(user.getLogin())
-                                                .name(user.getName())
-                                                .invitationCode(user.getInvitationCode())
-                                                .tokenBalance(user.getTokenBalance())
-                                                .bottles(user.getBottles())
+                                        .subscribeOn(Schedulers.boundedElastic())
+                                        .map(savedUser -> UserInfo.builder()
+                                                .login(savedUser.getLogin())
+                                                .name(savedUser.getName())
+                                                .invitationCode(savedUser.getInvitationCode())
+                                                .tokenBalance(savedUser.getTokenBalance())
+                                                .bottles(savedUser.getBottles())
                                                 .league(upgrade.getName())
                                                 .miningSpeed(upgrade.getMiningSpeed())
-                                                .telegramId(user.getTelegramId())
-                                                .lastClaimTime(Date.from(now.atZone(ZoneId.systemDefault()).toInstant()))
+                                                .telegramId(savedUser.getTelegramId())
+                                                .lastClaimTime(Date.from(savedUser.getLastClaimTime().atZone(ZoneId.systemDefault()).toInstant()))
                                                 .build());
                             });
-                });
+                })
+                .subscribeOn(Schedulers.boundedElastic());
     }
 
     private float calculateBalanceIncrease(User user, Upgrade upgrade) {
@@ -71,18 +75,24 @@ public class RewardService {
 
     private void updateReferrerChain(User user, float balanceIncrease) {
         userRepository.findByInvitationCode(user.getFollowingCode())
+                .subscribeOn(Schedulers.boundedElastic())
                 .flatMap(referrer -> {
                     float referrerBottles = balanceIncrease * rewardProperties.getRewardPercentage();
-                    referrer.setBottles(referrerBottles);
+                    referrer.setBottles(referrer.getBottles() + referrerBottles);
                     user.setReferrerClaimedBottles(user.getReferrerClaimedBottles() + referrerBottles);
-                    return userRepository.save(referrer);
+                    return userRepository.save(referrer)
+                            .subscribeOn(Schedulers.boundedElastic());
                 })
-                .flatMap(referrer -> userRepository.findByInvitationCode(referrer.getFollowingCode()))
+                .flatMap(referrer -> userRepository.findByInvitationCode(referrer.getFollowingCode())
+                        .subscribeOn(Schedulers.boundedElastic()))
                 .subscribe(referrerOfReferrer -> {
                     float referrerOfReferrerBottles = balanceIncrease * rewardProperties.getThirdTierRewardPercentage();
-                    referrerOfReferrer.setBottles(referrerOfReferrerBottles);
-                    referrerOfReferrer.setReferrerClaimedBottles(referrerOfReferrer.getBottles() + referrerOfReferrerBottles);
-                    userRepository.save(referrerOfReferrer).subscribe();
+                    referrerOfReferrer.setBottles(referrerOfReferrer.getBottles() + referrerOfReferrerBottles);
+                    referrerOfReferrer.setReferrerClaimedBottles(referrerOfReferrer.getReferrerClaimedBottles() + referrerOfReferrerBottles);
+                    userRepository.save(referrerOfReferrer)
+                            .subscribeOn(Schedulers.boundedElastic())
+                            .subscribe();
                 });
     }
+
 }

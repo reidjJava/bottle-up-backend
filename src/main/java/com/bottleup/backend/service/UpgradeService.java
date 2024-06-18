@@ -10,6 +10,7 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import reactor.core.publisher.Mono;
+import reactor.core.scheduler.Schedulers;
 
 import java.time.ZoneId;
 import java.util.Date;
@@ -49,8 +50,9 @@ public class UpgradeService {
                                         } else {
                                             return Mono.error(new WebAppException("You don't have enough coins", HttpStatus.BAD_REQUEST));
                                         }
-                                    }));
-                });
+                                    }))
+                            .subscribeOn(Schedulers.boundedElastic());
+                }).subscribeOn(Schedulers.boundedElastic());
     }
 
     public Mono<Upgrade> getNextUpgrade(Upgrade currentUpgrade) {

@@ -7,6 +7,7 @@ import com.bottleup.backend.repositories.EventRepository;
 import org.springframework.stereotype.Service;
 import lombok.RequiredArgsConstructor;
 import reactor.core.publisher.Mono;
+import reactor.core.scheduler.Schedulers;
 
 import java.time.Duration;
 import java.time.LocalDateTime;
@@ -20,6 +21,7 @@ public class EventService {
 
     public Mono<EventDto> createEvent(Long userId, Long earnId, Duration duration) {
         return eventRepository.findByUserIdAndEarnId(userId, earnId)
+                .subscribeOn(Schedulers.boundedElastic())
                 .flatMap(existingEvent -> {
                     EventDto existingEventDto = eventMapper.toEventDto(existingEvent);
                     return Mono.just(existingEventDto);
@@ -34,6 +36,7 @@ public class EventService {
                                     .build();
                             Event event = eventMapper.toEvent(eventDto);
                             return eventRepository.save(event)
+                                    .subscribeOn(Schedulers.boundedElastic())
                                     .map(savedEvent -> eventDto);
                         })
                 );
@@ -41,6 +44,7 @@ public class EventService {
 
     public Mono<Boolean> checkEventDone(Long userId, Long earnId) {
         return eventRepository.findByUserIdAndEarnId(userId, earnId)
+                .subscribeOn(Schedulers.boundedElastic())
                 .flatMap(event -> Mono.just(event.getCompletionTime().isBefore(LocalDateTime.now())))
                 .switchIfEmpty(Mono.just(false));
     }

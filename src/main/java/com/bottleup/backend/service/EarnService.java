@@ -16,6 +16,7 @@ import org.springframework.data.domain.Sort;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import reactor.core.publisher.Mono;
+import reactor.core.scheduler.Schedulers;
 
 import java.net.URI;
 import java.net.http.HttpClient;
@@ -54,7 +55,8 @@ public class EarnService {
                         case FOLLOW_LINK -> followLink(user, taskDto);
                     };
                 })
-                .flatMap(Mono::just);
+                .flatMap(Mono::just)
+                .subscribeOn(Schedulers.boundedElastic());
     }
 
     private Mono<UserInfo> followLink(User user, TaskDto taskDto) {
@@ -65,7 +67,7 @@ public class EarnService {
                     user.getCompleteEarns().add(earn.getId());
 
                     return userRepository.save(user).then(userService.getUserInfo());
-                });
+                }).subscribeOn(Schedulers.boundedElastic());
     }
 
     private Mono<UserInfo> isSubscribed(User user, TaskDto taskDto) {
@@ -111,7 +113,7 @@ public class EarnService {
                                     return Mono.error(new WebAppException("Failed to check subscription", HttpStatus.BAD_REQUEST));
                                 }
                             });
-                });
+                }).subscribeOn(Schedulers.boundedElastic());
     }
 
     private Mono<UserInfo> inviteFriends(User user, Long taskId) {
@@ -130,7 +132,7 @@ public class EarnService {
 
                             return userRepository.save(user)
                                     .then(userService.getUserInfo());
-                        }));
+                        })).subscribeOn(Schedulers.boundedElastic());
     }
 
     public Mono<List<EarnDto>> earnList() {
@@ -148,6 +150,7 @@ public class EarnService {
                                 .taskType(earn.getTaskType())
                                 .build()
                         ))
-                .collectList();
+                .collectList()
+                .subscribeOn(Schedulers.boundedElastic());
     }
 }

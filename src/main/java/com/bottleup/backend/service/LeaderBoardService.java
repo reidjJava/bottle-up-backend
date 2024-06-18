@@ -8,6 +8,7 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.stereotype.Service;
 import reactor.core.publisher.Flux;
+import reactor.core.scheduler.Schedulers;
 
 @Slf4j
 @Service
@@ -19,7 +20,9 @@ public class LeaderBoardService {
 
     public Flux<LeaderBoardDto> getLeaderboard(String league) {
         return userRepository.findTop100ByTokenBalanceAndLeague(league, PageRequest.of(0, 100))
+                .subscribeOn(Schedulers.boundedElastic())
                 .flatMap(user -> upgradeRepository.findById(user.getUpgradeId())
+                        .subscribeOn(Schedulers.boundedElastic())
                         .map(upgrade -> LeaderBoardDto.builder()
                                 .name(user.getName())
                                 .tokenBalance(user.getTokenBalance())

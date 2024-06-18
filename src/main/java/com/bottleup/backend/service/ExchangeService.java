@@ -10,6 +10,7 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import reactor.core.publisher.Mono;
+import reactor.core.scheduler.Schedulers;
 
 import java.time.ZoneId;
 import java.util.Date;
@@ -27,6 +28,7 @@ public class ExchangeService {
 
     public Mono<UserInfo> exchangeBottlesForTokens(ExchangeRequest exchangeRequest) {
         return userService.getCurrentUserOrThrow()
+                .subscribeOn(Schedulers.boundedElastic())
                 .flatMap(user -> {
                     float bottles = exchangeRequest.bottles();
 
@@ -35,6 +37,7 @@ public class ExchangeService {
                     }
 
                     return upgradeRepository.findById(user.getUpgradeId())
+                            .subscribeOn(Schedulers.boundedElastic())
                             .flatMap(upgrade -> {
                                 float tokenBalance = bottles / BOTTLES_PER_TOKEN;
 
@@ -42,6 +45,7 @@ public class ExchangeService {
                                 user.setTokenBalance(user.getTokenBalance() + tokenBalance);
 
                                 return userRepository.save(user)
+                                        .subscribeOn(Schedulers.boundedElastic())
                                         .map(savedUser -> UserInfo.builder()
                                                 .login(savedUser.getLogin())
                                                 .name(savedUser.getName())
