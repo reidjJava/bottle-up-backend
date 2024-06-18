@@ -8,4 +8,5 @@
     <include file="/db/changelog/changelog-v1.0.0-cumulative.xml"/>
     <include file="/db/changelog/changelog-v1.0.1-cumulative.xml"/>
     <include file="/db/changelog/changelog-v1.0.2-cumulative.xml"/>
+    <include file="/db/changelog/changelog-v1.0.3-cumulative.xml"/>
 </databaseChangeLog>

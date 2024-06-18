@@ -18,7 +18,6 @@ public class RewardController {
 
     @PostMapping("/collect_reward")
     public Mono<UserInfo> collectReward() {
-        System.out.println(123);
         return rewardService.collectReward();
     }
 }
