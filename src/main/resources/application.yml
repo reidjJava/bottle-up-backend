@@ -8,6 +8,12 @@ spring:
     url: r2dbc:postgresql://45.92.177.75:5432/bottleup?currentSchema=prod
     username: reidj
     password: _eD?mhvI7yw&4y99
+#    pool:
+#      enabled: true
+#      initial-size: 10
+#      max-size: 50
+#      max-idle-time: 3000
+#      max-create-connection-time: 10000
 
   liquibase:
     enabled: true
@@ -24,7 +30,7 @@ security:
 cors:
   max-age: 20d
   allowed-hosts:
-    prod: 'https://bottle-up-frontend.web.app'
+    prod: 'https://bottle-up-frontend.vercel.app'
 
 user-flow:
   user-claim: telegramId

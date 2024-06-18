@@ -20,6 +20,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import reactor.core.publisher.Flux;
 import reactor.core.publisher.Mono;
+import reactor.core.scheduler.Schedulers;
 
 import java.time.LocalDateTime;
 import java.time.ZoneId;
@@ -42,7 +43,8 @@ public class UserService {
                 .map(userDto -> {
                     userDto.setToken(userAuthProvider.createToken(userDto));
                     return userDto;
-                });
+                })
+                .subscribeOn(Schedulers.boundedElastic());
     }
 
     public Mono<UserDto> login(UserCredentialsDto credentials) {
