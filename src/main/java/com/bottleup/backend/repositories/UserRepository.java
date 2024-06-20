@@ -1,5 +1,6 @@
 package com.bottleup.backend.repositories;
 
+import com.bottleup.backend.dto.user.UserStatsByCountry;
 import com.bottleup.backend.entities.User;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.r2dbc.repository.Query;
@@ -34,4 +35,7 @@ public interface UserRepository extends ReactiveCrudRepository<User, Long> {
 
     @Query("SELECT COALESCE(SUM(u.token_balance), 0) FROM users u")
     Mono<Long> getTotalTokenBalance();
+
+    @Query("SELECT country_code, COUNT(*) AS user_count FROM users GROUP BY country_code")
+    Flux<UserStatsByCountry> countUsersByCountry();
 }

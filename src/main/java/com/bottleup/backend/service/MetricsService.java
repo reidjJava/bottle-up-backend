@@ -1,15 +1,17 @@
 package com.bottleup.backend.service;
 
 import com.bottleup.backend.configs.UserAuthProvider;
+import com.bottleup.backend.dto.user.UserStatsByCountry;
 import com.bottleup.backend.exception.WebAppException;
 import com.bottleup.backend.repositories.UserRepository;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
+import reactor.core.publisher.Flux;
 import reactor.core.publisher.Mono;
 
-import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
@@ -27,7 +29,8 @@ public class MetricsService {
                         raw("registrations", userRepository.count()),
                         raw("registrations_referral", userRepository.countUsersByFollowingCodeIsNotNull()),
                         raw("total_bottles", userRepository.getTotalBottles()),
-                        raw("total_token_balance", userRepository.getTotalTokenBalance())
+                        raw("total_token_balance", userRepository.getTotalTokenBalance()),
+                        raws("user_counts", "country_code", userRepository.countUsersByCountry())
                 )
                 .doOnError(e -> log.error("Error while scrap metrics", e))
                 .map(tuple -> String.join(
@@ -36,7 +39,8 @@ public class MetricsService {
                         tuple.getT2(),
                         tuple.getT3(),
                         tuple.getT4(),
-                        tuple.getT5()
+                        tuple.getT5(),
+                        tuple.getT6()
                 ))
                 .onErrorMap(e -> new WebAppException("Failed to write metrics", HttpStatus.INTERNAL_SERVER_ERROR));
     }
@@ -46,31 +50,16 @@ public class MetricsService {
         return valueMono.map(value -> key + " " + value.toString() + "\n");
     }
 
-    private Mono<String> raws(String title, String detail, Mono<List<Map<String, Object>>> sourceMono) {
-        return sourceMono.flatMap(source -> {
-            String[] metrics = flat(source);
-            StringBuilder builder = new StringBuilder();
-            for (int i = 0; i < metrics.length - 1; i += 2) {
-                builder
-                        .append(title)
-                        .append('{')
-                        .append(detail)
-                        .append("=\"")
-                        .append(metrics[i])
-                        .append("\"} ")
-                        .append(metrics[i + 1])
-                        .append('\n');
-            }
-            return Mono.just(builder.toString());
-        });
+    private Mono<String> raws(String title, String detail, Flux<UserStatsByCountry> sourceFlux) {
+        return sourceFlux.map(userStats -> {
+            Map<String, Object> map = new HashMap<>();
+            map.put("country_code", userStats.countryCode());
+            map.put("user_count", userStats.userCount());
+            return title + "{" + detail + "=\"" + map.get("country_code") + "\", user_count=" + map.get("user_count") + "}\n";
+        }).collectList().map(this::flat).map(strings -> String.join("", strings));
     }
 
-    private String[] flat(List<Map<String, Object>> source) {
-        return source.stream()
-                .map(Map::values)
-                .map(ArrayList::new)
-                .flatMap(List::stream)
-                .map(Object::toString)
-                .toArray(String[]::new);
+    private String[] flat(List<String> source) {
+        return source.toArray(new String[0]);
     }
 }
