@@ -22,6 +22,7 @@ import java.net.URI;
 import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
 
@@ -44,18 +45,22 @@ public class EarnService {
 
     public Mono<UserInfo> checkTask(TaskDto taskDto) {
         return userService.getCurrentUserOrThrow()
-                .flatMap(user -> {
-                    if (user.getCompleteEarns().stream().anyMatch(earnId -> Objects.equals(earnId, taskDto.taskId()))) {
-                        return userService.getUserInfo();
-                    }
+                .flatMap(user ->
+                        // Проверяем, выполнено ли задание пользователем через репозиторий
+                        userRepository.isTaskCompletedByUser(user.getId(), taskDto.taskId())
+                                .flatMap(isCompleted -> {
+                                    if (isCompleted) {
+                                        return userService.getUserInfo();
+                                    }
 
-                    return switch (taskDto.taskType()) {
-                        case SUBSCRIBE_CHANNEL -> isSubscribed(user, taskDto);
-                        case INVITE_FRIENDS -> inviteFriends(user, taskDto.taskId());
-                        case FOLLOW_LINK -> followLink(user, taskDto);
-                    };
-                })
-                .flatMap(Mono::just)
+                                    // Если задание не выполнено, выполняем соответствующую задачу
+                                    return switch (taskDto.taskType()) {
+                                        case SUBSCRIBE_CHANNEL -> isSubscribed(user, taskDto);
+                                        case INVITE_FRIENDS -> inviteFriends(user, taskDto.taskId());
+                                        case FOLLOW_LINK -> followLink(user, taskDto);
+                                    };
+                                })
+                )
                 .subscribeOn(Schedulers.boundedElastic());
     }
 
@@ -74,6 +79,8 @@ public class EarnService {
         if (httpClient == null) {
             httpClient = HttpClient.newBuilder().build();
         }
+
+        System.out.println("taskdto " + taskDto.taskId());
 
         return earnRepository.findById(taskDto.taskId())
                 .switchIfEmpty(Mono.error(new WebAppException("Task not found", HttpStatus.NOT_FOUND)))
@@ -97,11 +104,19 @@ public class EarnService {
                                         JsonNode jsonNode = objectMapper.readTree(response.body());
                                         String status = jsonNode.path("result").path("status").asText();
                                         boolean isSubscribed = "member".equals(status) || "administrator".equals(status) || "creator".equals(status);
+
                                         if (isSubscribed) {
+                                            System.out.println("earn id2 " + earn.getId());
+
                                             user.setTokenBalance(user.getTokenBalance() + earn.getReward());
                                             user.getCompleteEarns().add(earn.getId());
 
-                                            return userRepository.save(user).then(userService.getUserInfo());
+                                            return userRepository.save(user)
+                                                    .flatMap(savedUser -> {
+                                                        // Сохраните связь между пользователем и выполненным заданием в user_complete_earns
+                                                        return userRepository.insertUserCompleteEarn(savedUser.getId(), earn.getId())
+                                                                .then(userService.getUserInfo());
+                                                    });
                                         } else {
                                             return Mono.error(new WebAppException("Subscribe to the channel", HttpStatus.NOT_FOUND));
                                         }

@@ -2,6 +2,7 @@ package com.bottleup.backend.entities;
 
 import lombok.*;
 import org.springframework.data.annotation.Id;
+import org.springframework.data.annotation.Transient;
 import org.springframework.data.relational.core.mapping.Column;
 import org.springframework.data.relational.core.mapping.Table;
 
@@ -61,5 +62,6 @@ public class User {
     private Float referrerClaimedBottles;
 
     @Column("complete_earns")
+    @Transient
     private List<Long> completeEarns = new ArrayList<>();
 }

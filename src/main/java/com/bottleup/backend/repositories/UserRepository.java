@@ -29,6 +29,15 @@ public interface UserRepository extends ReactiveCrudRepository<User, Long> {
 
     Mono<Long> countUsersByFollowingCodeIsNotNull();
 
-//    @Query("SELECT DISTINCT country_code FROM users")
-//    Flux<String> findAllByCountryCode();
+    @Query("SELECT COALESCE(SUM(u.bottles), 0) FROM users u")
+    Mono<Float> getTotalBottles();
+
+    @Query("SELECT COALESCE(SUM(u.token_balance), 0) FROM users u")
+    Mono<Long> getTotalTokenBalance();
+
+    @Query("INSERT INTO user_complete_earns (user_id, earn_id) VALUES (:userId, :earnId)")
+    Mono<Void> insertUserCompleteEarn(@Param("userId") Long userId, @Param("earnId") Long earnId);
+
+    @Query("SELECT EXISTS(SELECT 1 FROM user_complete_earns WHERE user_id = :userId AND earn_id = :taskId)")
+    Mono<Boolean> isTaskCompletedByUser(@Param("userId") Long userId, @Param("taskId") Long taskId);
 }
