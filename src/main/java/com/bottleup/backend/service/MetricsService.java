@@ -25,11 +25,19 @@ public class MetricsService {
         return Mono.zip(
                         raw("online", userAuthProvider.getOnline()),
                         raw("registrations", userRepository.count()),
-                        raw("registrations_referral", userRepository.countUsersByFollowingCodeIsNotNull())
-//                        raws("countries_list", "country", extractCountryMetrics())
+                        raw("registrations_referral", userRepository.countUsersByFollowingCodeIsNotNull()),
+                        raw("total_bottles", userRepository.getTotalBottles()),
+                        raw("total_token_balance", userRepository.getTotalTokenBalance())
                 )
                 .doOnError(e -> log.error("Error while scrap metrics", e))
-                .map(tuple -> String.join("", tuple.getT1(), tuple.getT2(), tuple.getT3()))
+                .map(tuple -> String.join(
+                        "",
+                        tuple.getT1(),
+                        tuple.getT2(),
+                        tuple.getT3(),
+                        tuple.getT4(),
+                        tuple.getT5()
+                ))
                 .onErrorMap(e -> new WebAppException("Failed to write metrics", HttpStatus.INTERNAL_SERVER_ERROR));
     }
 
@@ -40,14 +48,18 @@ public class MetricsService {
 
     private Mono<String> raws(String title, String detail, Mono<List<Map<String, Object>>> sourceMono) {
         return sourceMono.flatMap(source -> {
+            String[] metrics = flat(source);
             StringBuilder builder = new StringBuilder();
-            for (Map<String, Object> map : source) {
-                builder.append(title)
+            for (int i = 0; i < metrics.length - 1; i += 2) {
+                builder
+                        .append(title)
                         .append('{')
                         .append(detail)
                         .append("=\"")
-                        .append(map.get("country"))
-                        .append("\"} 1\n");
+                        .append(metrics[i])
+                        .append("\"} ")
+                        .append(metrics[i + 1])
+                        .append('\n');
             }
             return Mono.just(builder.toString());
         });
@@ -61,27 +73,4 @@ public class MetricsService {
                 .map(Object::toString)
                 .toArray(String[]::new);
     }
-
-    private Mono<String> rawList(String key, Mono<List<String>> valueMono) {
-        return valueMono.flatMap(list -> {
-            StringBuilder builder = new StringBuilder();
-            list.forEach(countryCode -> {
-                builder.append(key)
-                        .append("{country=\"")
-                        .append(countryCode)
-                        .append("\"} 1\n");
-            });
-            return Mono.just(builder.toString());
-        });
-    }
-
-//    private Mono<List<Map<String, Object>>> extractCountryMetrics() {
-//        return userRepository.findAllByCountryCode()
-//                .map(countryCode -> {
-//                    Map<String, Object> map = new HashMap<>();
-//                    map.put("country_code", countryCode);
-//                    return map;
-//                })
-//                .collectList();
-//    }
 }

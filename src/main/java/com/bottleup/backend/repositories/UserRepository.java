@@ -29,6 +29,9 @@ public interface UserRepository extends ReactiveCrudRepository<User, Long> {
 
     Mono<Long> countUsersByFollowingCodeIsNotNull();
 
-//    @Query("SELECT DISTINCT country_code FROM users")
-//    Flux<String> findAllByCountryCode();
+    @Query("SELECT COALESCE(SUM(u.bottles), 0) FROM users u")
+    Mono<Float> getTotalBottles();
+
+    @Query("SELECT COALESCE(SUM(u.token_balance), 0) FROM users u")
+    Mono<Long> getTotalTokenBalance();
 }
