@@ -89,7 +89,7 @@ public class UserAuthProvider {
         }
     }
 
-    public Long getOnline() {
-        return online.estimatedSize();
+    public Mono<Long> getOnline() {
+        return Mono.fromCallable(online::estimatedSize);
     }
 }

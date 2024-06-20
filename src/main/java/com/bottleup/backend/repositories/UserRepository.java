@@ -26,4 +26,9 @@ public interface UserRepository extends ReactiveCrudRepository<User, Long> {
 
     @Query("SELECT COUNT(*) FROM users WHERE following_code = :followingCode")
     Mono<Integer> countByFollowingCode(String followingCode);
+
+    Mono<Long> countUsersByFollowingCodeIsNotNull();
+
+//    @Query("SELECT DISTINCT country_code FROM users")
+//    Flux<String> findAllByCountryCode();
 }

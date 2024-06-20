@@ -25,6 +25,7 @@ public class SecurityConfig {
                                 "/login",
                                 "/register",
                                 "/actuator/prometheus",
+                                "/actuator/health",
                                 "/actuator/monitoring/metrics"
                         ).permitAll()
                         .anyExchange()

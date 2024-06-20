@@ -17,6 +17,10 @@ repositories {
     mavenCentral()
 }
 
+configurations.all {
+    exclude("org.springframework.boot", "spring-boot-starter-logging")
+}
+
 dependencies {
     implementation("org.springframework.boot:spring-boot-starter-webflux")
     implementation("org.springframework.boot:spring-boot-starter-security")
@@ -29,9 +33,9 @@ dependencies {
     implementation("com.amazonaws:aws-java-sdk-s3:1.12.642")
     implementation("com.github.ben-manes.caffeine:caffeine:3.1.8")
     implementation("com.google.guava:guava:33.2.0-jre")
-    implementation("org.apache.commons:commons-lang3:3.14.0")
     implementation("io.micrometer:micrometer-registry-prometheus")
     implementation("org.liquibase:liquibase-core:4.26.0")
+    implementation("ch.qos.logback:logback-classic:1.4.12")
     runtimeOnly("org.postgresql:postgresql")
 
     annotationProcessor("org.mapstruct:mapstruct-processor:1.5.5.Final")
