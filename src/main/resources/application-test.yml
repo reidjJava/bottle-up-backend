@@ -1,0 +1,55 @@
+server:
+  port: 8081
+  error:
+    include-message: always
+  shutdown: graceful
+
+spring:
+  r2dbc:
+    url: r2dbc:postgresql://45.92.177.75:5432/bottleup?currentSchema=test
+    username: reidj
+    password: _eD?mhvI7yw&4y99
+    pool:
+      enabled: true
+      max-idle-time: 600000
+      max-create-connection-time: 10000
+
+  liquibase:
+    enabled: true
+    change-log: classpath:changelog.xml
+    url: jdbc:postgresql://45.92.177.75:5432/bottleup?currentSchema=test
+    user: reidj
+    password: _eD?mhvI7yw&4y99
+
+security:
+  jwt:
+    token:
+      secret-key: 3052af968f918dc426bae8bd7b44c10b7f27dac26c5825b6149c674b8c99d81b
+
+cors:
+  max-age: 20d
+  allowed-hosts:
+    prod: 'https://bottle-up-frontend.vercel.app'
+
+user-flow:
+  user-claim: telegramId
+  token-duration: 60d
+
+reward:
+  base-mining-reward: 1
+  reward-percentage: 0.12
+  max-hours-for-reward: 6
+  third-tier-reward-percentage: 0.03
+
+telegram:
+  bot-token: '7147459873:AAHWk_JxHh5pkwCwICL52GlvEcay0jKK6JU'
+  api-url: 'https://api.telegram.org/bot'
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: 'health, metrics, prometheus'
+  endpoint:
+    health:
+      show-details: always

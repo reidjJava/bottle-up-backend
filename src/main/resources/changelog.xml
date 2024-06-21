@@ -9,4 +9,10 @@
     <include file="/db/changelog/changelog-v1.0.1-cumulative.xml"/>
     <include file="/db/changelog/changelog-v1.0.2-cumulative.xml"/>
     <include file="/db/changelog/changelog-v1.0.3-cumulative.xml"/>
+    <include file="/db/changelog/changelog-v1.0.4-cumulative.xml"/>
+    <include file="/db/changelog/changelog-v1.0.5-cumulative.xml"/>
+    <include file="/db/changelog/changelog-v1.0.6-cumulative.xml"/>
+    <include file="/db/changelog/changelog-v1.0.7-cumulative.xml"/>
+    <include file="/db/changelog/changelog-v1.0.8-cumulative.xml"/>
+    <include file="/db/changelog/changelog-v1.0.9-cumulative.xml"/>
 </databaseChangeLog>
