@@ -29,7 +29,7 @@ security:
 cors:
   max-age: 20d
   allowed-hosts:
-    prod: 'https://bottle-up-frontend.vercel.app'
+    test: 'https://bottle-up-frontend.vercel.app'
 
 user-flow:
   user-claim: telegramId
