@@ -23,7 +23,6 @@ import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
 import java.util.List;
-import java.util.Objects;
 
 @Slf4j
 @Service
@@ -44,18 +43,20 @@ public class EarnService {
 
     public Mono<UserInfo> checkTask(TaskDto taskDto) {
         return userService.getCurrentUserOrThrow()
-                .flatMap(user -> {
-                    if (user.getCompleteEarns().stream().anyMatch(earnId -> Objects.equals(earnId, taskDto.taskId()))) {
-                        return userService.getUserInfo();
-                    }
+                .flatMap(user ->
+                        userRepository.isTaskCompletedByUser(user.getId(), taskDto.taskId())
+                                .flatMap(isCompleted -> {
+                                    if (isCompleted) {
+                                        return userService.getUserInfo();
+                                    }
 
-                    return switch (taskDto.taskType()) {
-                        case SUBSCRIBE_CHANNEL -> isSubscribed(user, taskDto);
-                        case INVITE_FRIENDS -> inviteFriends(user, taskDto.taskId());
-                        case FOLLOW_LINK -> followLink(user, taskDto);
-                    };
-                })
-                .flatMap(Mono::just)
+                                    return switch (taskDto.taskType()) {
+                                        case SUBSCRIBE_CHANNEL -> isSubscribed(user, taskDto);
+                                        case INVITE_FRIENDS -> inviteFriends(user, taskDto.taskId());
+                                        case FOLLOW_LINK -> followLink(user, taskDto);
+                                    };
+                                })
+                )
                 .subscribeOn(Schedulers.boundedElastic());
     }
 
@@ -66,7 +67,10 @@ public class EarnService {
                     user.setTokenBalance(user.getTokenBalance() + earn.getReward());
                     user.getCompleteEarns().add(earn.getId());
 
-                    return userRepository.save(user).then(userService.getUserInfo());
+                    return userRepository.save(user)
+                            .flatMap(savedUser -> userRepository
+                                    .insertUserCompleteEarn(savedUser.getId(), earn.getId())
+                                    .then(userService.getUserInfo()));
                 }).subscribeOn(Schedulers.boundedElastic());
     }
 
@@ -97,11 +101,15 @@ public class EarnService {
                                         JsonNode jsonNode = objectMapper.readTree(response.body());
                                         String status = jsonNode.path("result").path("status").asText();
                                         boolean isSubscribed = "member".equals(status) || "administrator".equals(status) || "creator".equals(status);
+
                                         if (isSubscribed) {
                                             user.setTokenBalance(user.getTokenBalance() + earn.getReward());
                                             user.getCompleteEarns().add(earn.getId());
 
-                                            return userRepository.save(user).then(userService.getUserInfo());
+                                            return userRepository.save(user)
+                                                    .flatMap(savedUser -> userRepository
+                                                            .insertUserCompleteEarn(savedUser.getId(), earn.getId())
+                                                            .then(userService.getUserInfo()));
                                         } else {
                                             return Mono.error(new WebAppException("Subscribe to the channel", HttpStatus.NOT_FOUND));
                                         }
@@ -131,25 +139,26 @@ public class EarnService {
                             user.getCompleteEarns().add(earn.getId());
 
                             return userRepository.save(user)
-                                    .then(userService.getUserInfo());
+                                    .flatMap(savedUser -> userRepository
+                                            .insertUserCompleteEarn(savedUser.getId(), earn.getId())
+                                            .then(userService.getUserInfo()));
                         })).subscribeOn(Schedulers.boundedElastic());
     }
 
     public Mono<List<EarnDto>> earnList() {
         return userService.getCurrentUserOrThrow()
                 .flatMapMany(user -> earnRepository.findAll(Sort.by(Sort.Direction.ASC, "id"))
-                        .map(earn -> EarnDto.builder()
-                                .id(earn.getId())
-                                .title(earn.getTitle())
-                                .isCompleted(user.getCompleteEarns() != null && user.getCompleteEarns()
-                                        .stream()
-                                        .anyMatch(earnCompleted -> earnCompleted.equals(earn.getId())))
-                                .reward(earn.getReward())
-                                .platform(earn.getPlatform())
-                                .followLink(earn.getFollowLink())
-                                .taskType(earn.getTaskType())
-                                .build()
-                        ))
+                        .flatMap(earn -> userRepository.isTaskCompletedByUser(user.getId(), earn.getId())
+                                .map(isCompleted -> EarnDto.builder()
+                                        .id(earn.getId())
+                                        .title(earn.getTitle())
+                                        .isCompleted(isCompleted)
+                                        .reward(earn.getReward())
+                                        .platform(earn.getPlatform())
+                                        .followLink(earn.getFollowLink())
+                                        .taskType(earn.getTaskType())
+                                        .build()
+                                )))
                 .collectList()
                 .subscribeOn(Schedulers.boundedElastic());
     }

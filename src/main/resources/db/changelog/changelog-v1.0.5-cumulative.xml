@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+        xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+                      http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-4.24.xsd"
+        objectQuotingStrategy="QUOTE_ONLY_RESERVED_WORDS">
+
+    <changeSet id="2024-06-21-01" author="reidjJava@gmail.com">
+        <createTable tableName="user_complete_earns_temp">
+            <column name="user_id" type="BIGINT">
+                <constraints nullable="false"/>
+            </column>
+            <column name="earn_id" type="BIGINT">
+                <constraints nullable="false"/>
+            </column>
+        </createTable>
+
+        <!-- Заполняем временную таблицу данными из users.complete_earns -->
+        <sql>
+            INSERT INTO user_complete_earns_temp (user_id, earn_id)
+            SELECT u.id, earn_id::BIGINT
+            FROM users u,
+                 unnest(string_to_array(u.complete_earns::TEXT, ',')) AS earn_id
+            WHERE complete_earns IS NOT NULL AND complete_earns != ''
+        AND earn_id::BIGINT IN (SELECT id FROM earns);
+        </sql>
+
+        <!-- Переносим данные из временной таблицы в основную таблицу -->
+        <sql>
+            INSERT INTO user_complete_earns (user_id, earn_id)
+            SELECT user_id, earn_id FROM user_complete_earns_temp;
+        </sql>
+
+        <!-- Удаляем временную таблицу -->
+        <dropTable tableName="user_complete_earns_temp"/>
+    </changeSet>
+</databaseChangeLog>

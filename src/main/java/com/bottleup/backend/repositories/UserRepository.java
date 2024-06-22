@@ -38,4 +38,10 @@ public interface UserRepository extends ReactiveCrudRepository<User, Long> {
 
     @Query("SELECT country_code, COUNT(*) AS user_count FROM users GROUP BY country_code")
     Flux<UserStatsByCountry> countUsersByCountry();
+
+    @Query("INSERT INTO user_complete_earns (user_id, earn_id) VALUES (:userId, :earnId)")
+    Mono<Void> insertUserCompleteEarn(@Param("userId") Long userId, @Param("earnId") Long earnId);
+
+    @Query("SELECT EXISTS(SELECT 1 FROM user_complete_earns WHERE user_id = :userId AND earn_id = :taskId)")
+    Mono<Boolean> isTaskCompletedByUser(@Param("userId") Long userId, @Param("taskId") Long taskId);
 }
