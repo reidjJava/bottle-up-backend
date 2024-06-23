@@ -4,6 +4,7 @@ import com.bottleup.backend.configs.properties.TelegramProperties;
 import com.bottleup.backend.dto.earn.EarnDto;
 import com.bottleup.backend.dto.earn.TaskDto;
 import com.bottleup.backend.dto.user.UserInfo;
+import com.bottleup.backend.entities.Earn;
 import com.bottleup.backend.entities.User;
 import com.bottleup.backend.exception.WebAppException;
 import com.bottleup.backend.repositories.EarnRepository;
@@ -22,6 +23,7 @@ import java.net.URI;
 import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
+import java.util.Comparator;
 import java.util.List;
 
 @Slf4j
@@ -147,7 +149,8 @@ public class EarnService {
 
     public Mono<List<EarnDto>> earnList() {
         return userService.getCurrentUserOrThrow()
-                .flatMapMany(user -> earnRepository.findAll(Sort.by(Sort.Direction.ASC, "id"))
+                .flatMapMany(user -> earnRepository.findAll()
+                        .sort(Comparator.comparing(Earn::getId))
                         .flatMap(earn -> userRepository.isTaskCompletedByUser(user.getId(), earn.getId())
                                 .map(isCompleted -> EarnDto.builder()
                                         .id(earn.getId())

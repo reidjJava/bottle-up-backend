@@ -6,6 +6,7 @@ import com.bottleup.backend.service.UserService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.MediaType;
 import org.springframework.web.bind.annotation.*;
+import reactor.core.publisher.Flux;
 import reactor.core.publisher.Mono;
 
 import java.util.List;
@@ -25,5 +26,10 @@ public class UserController {
     @PostMapping("/referral_code")
     public Mono<List<UserInfo>> referralCode(@RequestBody ReferralCodeDto referralCodeDto) {
         return userService.findAllUsersByInvitationCode(referralCodeDto.referralCode());
+    }
+
+    @GetMapping("/list")
+    public Flux<UserInfo> getAllUsers() {
+        return userService.getAllUsers();
     }
 }

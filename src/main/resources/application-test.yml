@@ -42,7 +42,7 @@ reward:
   third-tier-reward-percentage: 0.03
 
 telegram:
-  bot-token: '7147459873:AAHWk_JxHh5pkwCwICL52GlvEcay0jKK6JU'
+  bot-token: '7147459873:AAFgQRlwTOphmtJuVlOz2F1YIm1dvM6q660'
   api-url: 'https://api.telegram.org/bot'
 
 management:

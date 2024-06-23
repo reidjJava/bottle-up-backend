@@ -17,7 +17,6 @@ import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.jetbrains.annotations.NotNull;
 import org.springframework.http.HttpStatus;
-import org.springframework.r2dbc.core.DatabaseClient;
 import org.springframework.stereotype.Service;
 import reactor.core.publisher.Flux;
 import reactor.core.publisher.Mono;
@@ -161,5 +160,9 @@ public class UserService {
 
     public Mono<Integer> countByFollowingCode() {
         return getCurrentUserOrThrow().flatMap(user -> userRepository.countByFollowingCode(user.getInvitationCode()));
+    }
+
+    public Flux<UserInfo> getAllUsers() {
+        return userRepository.findAll().map(user -> UserInfo.builder().telegramId(user.getTelegramId()).build());
     }
 }
