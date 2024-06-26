@@ -57,8 +57,10 @@ public class UpgradeService {
 
     public Mono<Upgrade> getNextUpgrade(Upgrade currentUpgrade) {
         if (currentUpgrade == null) {
-            return upgradeRepository.findFirstByOrderByUpgradeIdAsc();
+            return upgradeRepository.findFirstByOrderByUpgradeIdAsc()
+                    .switchIfEmpty(Mono.error(new WebAppException("No upgrades available", HttpStatus.NOT_FOUND)));
         }
-        return upgradeRepository.findFirstByUpgradeIdGreaterThanOrderByUpgradeId(currentUpgrade.getUpgradeId());
+        return upgradeRepository.findFirstByUpgradeIdGreaterThanOrderByUpgradeId(currentUpgrade.getUpgradeId())
+                .switchIfEmpty(Mono.error(new WebAppException("No next upgrade found", HttpStatus.NOT_FOUND)));
     }
 }
