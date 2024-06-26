@@ -2,6 +2,7 @@ package com.bottleup.backend.service;
 
 import com.bottleup.backend.dto.user.UserInfo;
 import com.bottleup.backend.entities.Upgrade;
+import com.bottleup.backend.entities.User;
 import com.bottleup.backend.exception.WebAppException;
 import com.bottleup.backend.repositories.UpgradeRepository;
 import com.bottleup.backend.repositories.UserRepository;
@@ -12,6 +13,7 @@ import org.springframework.stereotype.Service;
 import reactor.core.publisher.Mono;
 import reactor.core.scheduler.Schedulers;
 
+import java.time.LocalDate;
 import java.time.ZoneId;
 import java.util.Date;
 
@@ -20,9 +22,15 @@ import java.util.Date;
 @RequiredArgsConstructor
 public class UpgradeService {
 
+    private static final Long MIN_REFERRALS = 2L;
+
     private final UserRepository userRepository;
+
     private final UserService userService;
+
     private final UpgradeRepository upgradeRepository;
+
+    private final LocalDate requiredDate = LocalDate.of(2024, 6, 27);
 
     public Mono<UserInfo> upgradeToNextLevel() {
         return userService.getCurrentUserOrThrow()
@@ -33,26 +41,45 @@ public class UpgradeService {
                     return upgradeRepository.findById(user.getUpgradeId())
                             .flatMap(currentUpgrade -> getNextUpgrade(currentUpgrade)
                                     .flatMap(nextUpgrade -> {
-                                        if (user.getTokenBalance() >= nextUpgrade.getPrice()) {
-                                            user.setTokenBalance(user.getTokenBalance() - nextUpgrade.getPrice());
-                                            user.setUpgradeId(nextUpgrade.getUpgradeId());
-                                            return userRepository.save(user)
-                                                    .thenReturn(UserInfo.builder()
-                                                            .login(user.getLogin())
-                                                            .name(user.getName())
-                                                            .tokenBalance(user.getTokenBalance())
-                                                            .bottles(user.getBottles())
-                                                            .league(nextUpgrade.getName())
-                                                            .miningSpeed(nextUpgrade.getMiningSpeed())
-                                                            .telegramId(user.getTelegramId())
-                                                            .lastClaimTime(Date.from(user.getLastClaimTime().atZone(ZoneId.systemDefault()).toInstant()))
-                                                            .build());
+                                        if (nextUpgrade.getUpgradeId() == 4) {
+                                            return userRepository.countReferralsRegisteredAfter(
+                                                            user.getInvitationCode(),
+                                                            Date.from(requiredDate.atStartOfDay(ZoneId.systemDefault()).toInstant()))
+                                                    .flatMap(referralCount -> {
+                                                        if (referralCount < MIN_REFERRALS) {
+                                                            return Mono.error(new WebAppException(
+                                                                    "To upgrade to the next level you must have at least 2 new referrals.",
+                                                                    HttpStatus.FORBIDDEN
+                                                            ));
+                                                        }
+                                                        return processUpgrade(user, nextUpgrade);
+                                                    });
                                         } else {
-                                            return Mono.error(new WebAppException("You don't have enough coins", HttpStatus.BAD_REQUEST));
+                                            return processUpgrade(user, nextUpgrade);
                                         }
                                     }))
                             .subscribeOn(Schedulers.boundedElastic());
                 }).subscribeOn(Schedulers.boundedElastic());
+    }
+
+    private Mono<UserInfo> processUpgrade(User user, Upgrade nextUpgrade) {
+        if (user.getTokenBalance() >= nextUpgrade.getPrice()) {
+            user.setTokenBalance(user.getTokenBalance() - nextUpgrade.getPrice());
+            user.setUpgradeId(nextUpgrade.getUpgradeId());
+            return userRepository.save(user)
+                    .thenReturn(UserInfo.builder()
+                            .login(user.getLogin())
+                            .name(user.getName())
+                            .tokenBalance(user.getTokenBalance())
+                            .bottles(user.getBottles())
+                            .league(nextUpgrade.getName())
+                            .miningSpeed(nextUpgrade.getMiningSpeed())
+                            .telegramId(user.getTelegramId())
+                            .lastClaimTime(Date.from(user.getLastClaimTime().atZone(ZoneId.systemDefault()).toInstant()))
+                            .build());
+        } else {
+            return Mono.error(new WebAppException("You don't have enough coins", HttpStatus.BAD_REQUEST));
+        }
     }
 
     public Mono<Upgrade> getNextUpgrade(Upgrade currentUpgrade) {

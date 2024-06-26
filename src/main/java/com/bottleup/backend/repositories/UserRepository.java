@@ -9,6 +9,8 @@ import org.springframework.data.repository.reactive.ReactiveCrudRepository;
 import reactor.core.publisher.Flux;
 import reactor.core.publisher.Mono;
 
+import java.util.Date;
+
 public interface UserRepository extends ReactiveCrudRepository<User, Long> {
 
     @Query("SELECT * FROM users WHERE telegram_id = :telegramId")
@@ -44,4 +46,7 @@ public interface UserRepository extends ReactiveCrudRepository<User, Long> {
 
     @Query("SELECT EXISTS(SELECT 1 FROM user_complete_earns WHERE user_id = :userId AND earn_id = :taskId)")
     Mono<Boolean> isTaskCompletedByUser(@Param("userId") Long userId, @Param("taskId") Long taskId);
+
+    @Query("SELECT COUNT(*) FROM users u WHERE u.following_code = :followingCode AND u.registration_date >= :registrationDate")
+    Mono<Long> countReferralsRegisteredAfter(@Param("followingCode") String followingCode, @Param("registrationDate") Date registrationDate);
 }
