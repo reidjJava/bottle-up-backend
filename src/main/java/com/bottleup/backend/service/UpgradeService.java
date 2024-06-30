@@ -22,8 +22,6 @@ import java.util.Date;
 @RequiredArgsConstructor
 public class UpgradeService {
 
-    private static final Long MIN_REFERRALS = 2L;
-
     private final UserRepository userRepository;
 
     private final UserService userService;
@@ -46,9 +44,24 @@ public class UpgradeService {
                                                             user.getInvitationCode(),
                                                             Date.from(requiredDate.atStartOfDay(ZoneId.systemDefault()).toInstant()))
                                                     .flatMap(referralCount -> {
-                                                        if (referralCount < MIN_REFERRALS) {
+                                                        long remainingInvites = 2 - referralCount;
+                                                        if (referralCount < 2) {
                                                             return Mono.error(new WebAppException(
-                                                                    "To upgrade to the next level you must have at least 2 new referrals.",
+                                                                    String.format("Invite %d new friend(s)", remainingInvites),
+                                                                    HttpStatus.FORBIDDEN
+                                                            ));
+                                                        }
+                                                        return processUpgrade(user, nextUpgrade);
+                                                    });
+                                        } else if (nextUpgrade.getUpgradeId() == 5) {
+                                            return userRepository.countReferralsRegisteredAfter(
+                                                            user.getInvitationCode(),
+                                                            Date.from(requiredDate.atStartOfDay(ZoneId.systemDefault()).toInstant()))
+                                                    .flatMap(referralCount -> {
+                                                        long remainingInvites = 5 - referralCount;
+                                                        if (referralCount < 5) {
+                                                            return Mono.error(new WebAppException(
+                                                                    String.format("Invite +%d new friend(s)", remainingInvites),
                                                                     HttpStatus.FORBIDDEN
                                                             ));
                                                         }

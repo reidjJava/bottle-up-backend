@@ -67,7 +67,7 @@ public class ExchangeService {
                                                         );
                                             });
                                 } else {
-                                    return Mono.error(new WebAppException("Subscribe Channel to swap", HttpStatus.BAD_REQUEST));
+                                    return Mono.error(new WebAppException("Subscribe Channel to swap", HttpStatus.NOT_FOUND));
                                 }
                             });
                 });
