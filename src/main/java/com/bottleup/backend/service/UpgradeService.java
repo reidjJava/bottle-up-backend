@@ -13,7 +13,7 @@ import org.springframework.stereotype.Service;
 import reactor.core.publisher.Mono;
 import reactor.core.scheduler.Schedulers;
 
-import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.time.ZoneId;
 import java.util.Date;
 
@@ -28,8 +28,6 @@ public class UpgradeService {
 
     private final UpgradeRepository upgradeRepository;
 
-    private final LocalDate requiredDate = LocalDate.of(2024, 6, 27);
-
     public Mono<UserInfo> upgradeToNextLevel() {
         return userService.getCurrentUserOrThrow()
                 .flatMap(user -> {
@@ -38,41 +36,33 @@ public class UpgradeService {
                     }
                     return upgradeRepository.findById(user.getUpgradeId())
                             .flatMap(currentUpgrade -> getNextUpgrade(currentUpgrade)
-                                    .flatMap(nextUpgrade -> {
-                                        if (nextUpgrade.getUpgradeId() == 4) {
-                                            return userRepository.countReferralsRegisteredAfter(
-                                                            user.getInvitationCode(),
-                                                            Date.from(requiredDate.atStartOfDay(ZoneId.systemDefault()).toInstant()))
-                                                    .flatMap(referralCount -> {
-                                                        long remainingInvites = 2 - referralCount;
-                                                        if (referralCount < 2) {
-                                                            return Mono.error(new WebAppException(
-                                                                    String.format("Invite %d new friend(s)", remainingInvites),
-                                                                    HttpStatus.FORBIDDEN
-                                                            ));
-                                                        }
-                                                        return processUpgrade(user, nextUpgrade);
-                                                    });
-                                        } else if (nextUpgrade.getUpgradeId() == 5) {
-                                            return userRepository.countReferralsRegisteredAfter(
-                                                            user.getInvitationCode(),
-                                                            Date.from(requiredDate.atStartOfDay(ZoneId.systemDefault()).toInstant()))
-                                                    .flatMap(referralCount -> {
-                                                        long remainingInvites = 5 - referralCount;
-                                                        if (referralCount < 5) {
-                                                            return Mono.error(new WebAppException(
-                                                                    String.format("Invite +%d new friend(s)", remainingInvites),
-                                                                    HttpStatus.FORBIDDEN
-                                                            ));
-                                                        }
-                                                        return processUpgrade(user, nextUpgrade);
-                                                    });
-                                        } else {
-                                            return processUpgrade(user, nextUpgrade);
-                                        }
-                                    }))
+                                    .flatMap(nextUpgrade -> checkReferralsAndProcessUpgrade(user, nextUpgrade)))
                             .subscribeOn(Schedulers.boundedElastic());
                 }).subscribeOn(Schedulers.boundedElastic());
+    }
+
+    private Mono<UserInfo> checkReferralsAndProcessUpgrade(User user, Upgrade nextUpgrade) {
+        int requiredInvites = getRequiredInvitesForUpgrade();
+
+        if (user.getLastUpgradeTime() == null) {
+            user.setLastUpgradeTime(LocalDateTime.now());
+        }
+
+        Date out = Date.from(user.getLastUpgradeTime().atZone(ZoneId.systemDefault()).toInstant());
+
+        return userRepository.countReferralsRegisteredAfter(
+                        user.getInvitationCode(),
+                        out)
+                .flatMap(referralCount -> {
+                    long remainingInvites = requiredInvites - referralCount;
+                    if (remainingInvites > 0) {
+                        return Mono.error(new WebAppException(
+                                String.format("Invite %d new friend(s)", remainingInvites),
+                                HttpStatus.FORBIDDEN
+                        ));
+                    }
+                    return processUpgrade(user, nextUpgrade);
+                });
     }
 
     private Mono<UserInfo> processUpgrade(User user, Upgrade nextUpgrade) {
@@ -102,5 +92,9 @@ public class UpgradeService {
         }
         return upgradeRepository.findFirstByUpgradeIdGreaterThanOrderByUpgradeId(currentUpgrade.getUpgradeId())
                 .switchIfEmpty(Mono.error(new WebAppException("No next upgrade found", HttpStatus.NOT_FOUND)));
+    }
+
+    private int getRequiredInvitesForUpgrade() {
+        return 2;
     }
 }

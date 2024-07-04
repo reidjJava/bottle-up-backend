@@ -58,6 +58,9 @@ public class User {
     @Column("last_claim_time")
     private LocalDateTime lastClaimTime;
 
+    @Column("last_upgrade_time")
+    private LocalDateTime lastUpgradeTime;
+
     @Column("referrer_claimed_bottles")
     private Float referrerClaimedBottles;
 
