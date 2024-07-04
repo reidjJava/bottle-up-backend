@@ -13,7 +13,6 @@ import org.springframework.stereotype.Service;
 import reactor.core.publisher.Mono;
 import reactor.core.scheduler.Schedulers;
 
-import java.time.LocalDateTime;
 import java.time.ZoneId;
 import java.util.Date;
 
@@ -42,17 +41,9 @@ public class UpgradeService {
     }
 
     private Mono<UserInfo> checkReferralsAndProcessUpgrade(User user, Upgrade nextUpgrade) {
-        int requiredInvites = getRequiredInvitesForUpgrade();
+        int requiredInvites = getRequiredInvitesForUpgrade(nextUpgrade.getUpgradeId());
 
-        if (user.getLastUpgradeTime() == null) {
-            user.setLastUpgradeTime(LocalDateTime.now());
-        }
-
-        Date out = Date.from(user.getLastUpgradeTime().atZone(ZoneId.systemDefault()).toInstant());
-
-        return userRepository.countReferralsRegisteredAfter(
-                        user.getInvitationCode(),
-                        out)
+        return userRepository.countByFollowingCode(user.getInvitationCode())
                 .flatMap(referralCount -> {
                     long remainingInvites = requiredInvites - referralCount;
                     if (remainingInvites > 0) {
@@ -69,7 +60,6 @@ public class UpgradeService {
         if (user.getTokenBalance() >= nextUpgrade.getPrice()) {
             user.setTokenBalance(user.getTokenBalance() - nextUpgrade.getPrice());
             user.setUpgradeId(nextUpgrade.getUpgradeId());
-            user.setLastUpgradeTime(LocalDateTime.now());
             return userRepository.save(user)
                     .thenReturn(UserInfo.builder()
                             .login(user.getLogin())
@@ -95,7 +85,14 @@ public class UpgradeService {
                 .switchIfEmpty(Mono.error(new WebAppException("No next upgrade found", HttpStatus.NOT_FOUND)));
     }
 
-    private int getRequiredInvitesForUpgrade() {
-        return 2;
+    private int getRequiredInvitesForUpgrade(long upgradeId) {
+        if (upgradeId == 2) {
+            return 2;
+        } else if (upgradeId == 3) {
+            return 4;
+        } else if (upgradeId == 4) {
+            return 6;
+        }
+        return 0;
     }
 }
