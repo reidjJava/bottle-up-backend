@@ -69,6 +69,7 @@ public class UpgradeService {
         if (user.getTokenBalance() >= nextUpgrade.getPrice()) {
             user.setTokenBalance(user.getTokenBalance() - nextUpgrade.getPrice());
             user.setUpgradeId(nextUpgrade.getUpgradeId());
+            user.setLastUpgradeTime(LocalDateTime.now());
             return userRepository.save(user)
                     .thenReturn(UserInfo.builder()
                             .login(user.getLogin())

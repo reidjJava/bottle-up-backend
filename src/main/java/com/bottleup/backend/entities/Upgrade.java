@@ -20,7 +20,7 @@ public class Upgrade {
     @Column
     private String name;
 
-    @Column()
+    @Column
     private Float price;
 
     @Column("mining_speed")
