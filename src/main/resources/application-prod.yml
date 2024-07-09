@@ -9,6 +9,10 @@ logging:
     name: logfile.log
 
 spring:
+  lifecycle:
+    timeout-per-shutdown-phase: 1m
+  #  main:
+#    register-shutdown-hook: false
   r2dbc:
     url: r2dbc:postgresql://45.92.177.75:5432/bottleup?currentSchema=prod
     username: reidj
