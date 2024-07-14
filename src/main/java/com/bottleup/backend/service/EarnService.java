@@ -43,7 +43,7 @@ public class EarnService {
                                     return switch (taskDto.taskType()) {
                                         case SUBSCRIBE_CHANNEL -> isSubscribed(user, taskDto);
                                         case INVITE_FRIENDS -> inviteFriends(user, taskDto.taskId());
-                                        case FOLLOW_LINK -> followLink(user, taskDto);
+                                        case FOLLOW_LINK, OPEN_TELEGRAM_BOT -> followLink(user, taskDto);
                                     };
                                 })
                 )
