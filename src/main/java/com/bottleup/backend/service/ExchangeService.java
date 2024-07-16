@@ -36,6 +36,10 @@ public class ExchangeService {
                 .flatMap(user -> {
                     float bottles = exchangeRequest.bottles();
 
+                    if (bottles < 0) {
+                        return Mono.error(new WebAppException("Bottles cannot be less than 0", HttpStatus.BAD_REQUEST));
+                    }
+
                     if (user.getBottles() < bottles) {
                         return Mono.error(new WebAppException("Not enough bottles", HttpStatus.BAD_REQUEST));
                     }
