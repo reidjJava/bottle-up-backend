@@ -8,7 +8,7 @@ spring:
   lifecycle:
     timeout-per-shutdown-phase: 1m
   r2dbc:
-    url: r2dbc:postgresql://45.92.177.75:5432/bottleup?currentSchema=test
+    url: r2dbc:postgresql://87.228.3.245:5432/bottleup?currentSchema=test
     username: reidj
     password: _eD?mhvI7yw&4y99
     pool:
@@ -19,7 +19,7 @@ spring:
   liquibase:
     enabled: true
     change-log: classpath:changelog.xml
-    url: jdbc:postgresql://45.92.177.75:5432/bottleup?currentSchema=test
+    url: jdbc:postgresql://87.228.3.245:5432/bottleup?currentSchema=test
     user: reidj
     password: _eD?mhvI7yw&4y99
 
@@ -31,7 +31,7 @@ security:
 cors:
   max-age: 20d
   allowed-hosts:
-    test: 'https://bottle-up-frontend.web.app'
+    test: 'https://bottle-up-frontend-test.vercel.app'
 
 user-flow:
   user-claim: telegramId

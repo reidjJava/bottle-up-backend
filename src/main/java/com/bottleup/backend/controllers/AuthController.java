@@ -21,19 +21,11 @@ public class AuthController {
 
     private final UserService userService;
 
-    @PostMapping("/login")
-    public Mono<UserDto> login(@RequestBody UserCredentialsDto credentialsDto) {
-        return userService.secureLogin(credentialsDto);
-    }
-
-    @PostMapping("/register")
-    public Mono<?> register(
+    @PostMapping("/authenticate")
+    public Mono<UserDto> authenticate(
             @RequestBody SignUpDto signUpDto,
             @RequestHeader(value = IP_HEADER, required = false) String ip,
-            @RequestHeader(value = COUNTRY_HEADER, required = false) String countyCode,
-            ServerHttpRequest request
-    ) {
-        String remoteIp = ip == null ? request.getRemoteAddress().getHostString() : ip;
-        return userService.register(signUpDto, remoteIp, countyCode);
+            @RequestHeader(value = COUNTRY_HEADER, required = false) String countyCode) {
+        return userService.authenticate(signUpDto, ip, countyCode);
     }
 }

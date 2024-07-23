@@ -30,7 +30,6 @@ public class MetricsService {
                         raw("registrations_referral", userRepository.countUsersByFollowingCodeIsNotNull()),
                         raw("total_bottles", userRepository.getTotalBottles()),
                         raw("total_token_balance", userRepository.getTotalTokenBalance())
-//                        raws("user_counts", "country_code", userRepository.countUsersByCountry())
                 )
                 .doOnError(e -> log.error("Error while scrap metrics", e))
                 .map(tuple -> String.join(
@@ -40,7 +39,6 @@ public class MetricsService {
                         tuple.getT3(),
                         tuple.getT4(),
                         tuple.getT5()
-//                        tuple.getT6()
                 ))
                 .onErrorMap(e -> new WebAppException("Failed to write metrics", HttpStatus.INTERNAL_SERVER_ERROR));
     }

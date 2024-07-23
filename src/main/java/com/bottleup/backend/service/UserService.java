@@ -38,8 +38,19 @@ public class UserService {
     private final UserAuthProvider userAuthProvider;
     private final IUserFacade userFacade;
 
-    public Mono<UserDto> secureLogin(UserCredentialsDto credentialsDto) {
-        return login(credentialsDto)
+    public Mono<UserDto> authenticate(SignUpDto signUpDto, String ip, String countryCode) {
+        return userRepository.findByTelegramId(signUpDto.telegramId())
+                .flatMap(existingUser -> secureLogin(signUpDto)) // secureLogin возвращает Mono<UserDto>
+                .switchIfEmpty(
+                        register(signUpDto, ip, countryCode)
+                                .flatMap(result -> {
+                                    if (result instanceof UserDto) {
+                                        return Mono.just((UserDto) result);
+                                    } else {
+                                        return Mono.error(new RuntimeException("Unexpected result type"));
+                                    }
+                                })
+                )
                 .map(userDto -> {
                     userDto.setToken(userAuthProvider.createToken(userDto));
                     return userDto;
@@ -47,9 +58,18 @@ public class UserService {
                 .subscribeOn(Schedulers.boundedElastic());
     }
 
-    public Mono<UserDto> login(UserCredentialsDto credentials) {
-        return getUserByLoginOrThrow(credentials.telegramId())
-                .doOnNext(user -> log.info("Login user request with ip '{}'", user.getIp()))
+    public Mono<UserDto> secureLogin(SignUpDto signUpDto) {
+        return login(signUpDto)
+                .map(userDto -> {
+                    userDto.setToken(userAuthProvider.createToken(userDto));
+                    return userDto;
+                })
+                .subscribeOn(Schedulers.boundedElastic());
+    }
+
+    public Mono<UserDto> login(SignUpDto signUpDto) {
+        return getUserByLoginOrThrow(signUpDto.telegramId())
+                .doOnNext(user -> log.warn("Login user request with ip '{}'", user.getIp()))
                 .map(userMapper::toUserDto);
     }
 

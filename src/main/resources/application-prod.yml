@@ -14,7 +14,7 @@ spring:
   #  main:
 #    register-shutdown-hook: false
   r2dbc:
-    url: r2dbc:postgresql://45.92.177.75:5432/bottleup?currentSchema=prod
+    url: r2dbc:postgresql://87.228.3.245:5432/bottleup?currentSchema=prod
     username: reidj
     password: _eD?mhvI7yw&4y99
     pool:
@@ -25,7 +25,7 @@ spring:
   liquibase:
     enabled: true
     change-log: classpath:changelog.xml
-    url: jdbc:postgresql://45.92.177.75:5432/bottleup?currentSchema=prod
+    url: jdbc:postgresql://87.228.3.245:5432/bottleup?currentSchema=prod
     user: reidj
     password: _eD?mhvI7yw&4y99
 
