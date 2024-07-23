@@ -3,7 +3,6 @@ package com.bottleup.backend.service;
 import com.bottleup.backend.auth.IUserFacade;
 import com.bottleup.backend.configs.UserAuthProvider;
 import com.bottleup.backend.dto.user.SignUpDto;
-import com.bottleup.backend.dto.user.UserCredentialsDto;
 import com.bottleup.backend.dto.user.UserDto;
 import com.bottleup.backend.dto.user.UserInfo;
 import com.bottleup.backend.entities.Upgrade;
@@ -40,54 +39,30 @@ public class UserService {
 
     public Mono<UserDto> authenticate(SignUpDto signUpDto, String ip, String countryCode) {
         return userRepository.findByTelegramId(signUpDto.telegramId())
-                .flatMap(existingUser -> secureLogin(signUpDto)) // secureLogin возвращает Mono<UserDto>
-                .switchIfEmpty(
-                        register(signUpDto, ip, countryCode)
-                                .flatMap(result -> {
-                                    if (result instanceof UserDto) {
-                                        return Mono.just((UserDto) result);
-                                    } else {
-                                        return Mono.error(new RuntimeException("Unexpected result type"));
-                                    }
-                                })
-                )
+                .flatMap(this::secureLogin)
+                .switchIfEmpty(register(signUpDto, ip, countryCode)
+                        .flatMap(Mono::just))
                 .map(userDto -> {
                     userDto.setToken(userAuthProvider.createToken(userDto));
                     return userDto;
-                })
-                .subscribeOn(Schedulers.boundedElastic());
+                });
     }
 
-    public Mono<UserDto> secureLogin(SignUpDto signUpDto) {
-        return login(signUpDto)
-                .map(userDto -> {
-                    userDto.setToken(userAuthProvider.createToken(userDto));
-                    return userDto;
-                })
-                .subscribeOn(Schedulers.boundedElastic());
+    private Mono<UserDto> secureLogin(User existingUser) {
+        return Mono.just(userMapper.toUserDto(existingUser))
+                .doOnNext(userDto -> log.warn("User logged in with IP: {}", existingUser.getIp()));
     }
 
-    public Mono<UserDto> login(SignUpDto signUpDto) {
-        return getUserByLoginOrThrow(signUpDto.telegramId())
-                .doOnNext(user -> log.warn("Login user request with ip '{}'", user.getIp()))
-                .map(userMapper::toUserDto);
-    }
-
-    public Mono<?> register(SignUpDto signUpDto, String ip, String countryCode) {
-        return userRepository.findByTelegramId(signUpDto.telegramId())
-                .flatMap(existingUser -> Mono.error(new WebAppException("User already exists", HttpStatus.CONFLICT)))
-                .switchIfEmpty(createAndSaveUser(signUpDto, ip, countryCode));
-    }
-
-    private Mono<UserDto> createAndSaveUser(SignUpDto signUpDto, String ip, String countryCode) {
-        User user = userMapper.signUpToUser(signUpDto);
-        executeCommonRegistrationLogic(user, ip, countryCode, signUpDto.followingCode());
-        return userRepository.save(user)
+    private Mono<UserDto> register(SignUpDto signUpDto, String ip, String countryCode) {
+        User newUser = userMapper.signUpToUser(signUpDto);
+        executeCommonRegistrationLogic(newUser, ip, countryCode, signUpDto.followingCode());
+        return userRepository.save(newUser)
                 .map(savedUser -> {
                     UserDto userDto = userMapper.toUserDto(savedUser);
                     userDto.setToken(userAuthProvider.createToken(userDto));
                     return userDto;
-                }).subscribeOn(Schedulers.boundedElastic());
+                })
+                .subscribeOn(Schedulers.parallel());
     }
 
     public Mono<UserInfo> getUserInfo() {

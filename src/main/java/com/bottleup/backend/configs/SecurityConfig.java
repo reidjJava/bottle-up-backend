@@ -22,8 +22,7 @@ public class SecurityConfig {
         return http
                 .csrf(ServerHttpSecurity.CsrfSpec::disable)
                 .authorizeExchange(authorize -> authorize.pathMatchers(
-                                "/login",
-                                "/register",
+                                "/authenticate",
                                 "/actuator/prometheus",
                                 "/actuator/health",
                                 "/actuator/monitoring/metrics"

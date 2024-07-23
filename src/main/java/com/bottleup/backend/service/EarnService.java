@@ -3,7 +3,6 @@ package com.bottleup.backend.service;
 import com.bottleup.backend.dto.earn.EarnDto;
 import com.bottleup.backend.dto.earn.TaskDto;
 import com.bottleup.backend.dto.user.UserInfo;
-import com.bottleup.backend.entities.Earn;
 import com.bottleup.backend.entities.User;
 import com.bottleup.backend.exception.WebAppException;
 import com.bottleup.backend.repositories.EarnRepository;
@@ -108,19 +107,19 @@ public class EarnService {
     public Mono<List<EarnDto>> earnList() {
         return userService.getCurrentUserOrThrow()
                 .flatMapMany(user -> earnRepository.findAll()
-                        .sort(Comparator.comparing(Earn::getId))
-                        .flatMap(earn -> userRepository.isTaskCompletedByUser(user.getId(), earn.getId())
-                                .map(isCompleted -> EarnDto.builder()
-                                        .id(earn.getId())
-                                        .title(earn.getTitle())
-                                        .isCompleted(isCompleted)
-                                        .reward(earn.getReward())
-                                        .platform(earn.getPlatform())
-                                        .followLink(earn.getFollowLink())
-                                        .taskType(earn.getTaskType())
-                                        .build()
-                                )))
-                .collectList()
+                        .flatMap(earn -> {
+                            Mono<Boolean> isCompletedMono = userRepository.isTaskCompletedByUser(user.getId(), earn.getId());
+                            return isCompletedMono.map(isCompleted -> EarnDto.builder()
+                                    .id(earn.getId())
+                                    .title(earn.getTitle())
+                                    .isCompleted(isCompleted)
+                                    .reward(earn.getReward())
+                                    .platform(earn.getPlatform())
+                                    .followLink(earn.getFollowLink())
+                                    .taskType(earn.getTaskType())
+                                    .build());
+                        }))
+                .collectSortedList(Comparator.comparing(EarnDto::id))
                 .subscribeOn(Schedulers.boundedElastic());
     }
 }

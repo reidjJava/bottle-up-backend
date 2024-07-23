@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+        xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-3.8.xsd">
+
+    <changeSet id="2024-07-23-01" author="reidjJava@gmail.com">
+        <createIndex indexName="user_id_index_complete_earn" tableName="user_complete_earns">
+            <column name="user_id"/>
+        </createIndex>
+        <createIndex indexName="earn_id_index_complete_earn" tableName="user_complete_earns">
+            <column name="earn_id"/>
+        </createIndex>
+    </changeSet>
+
+</databaseChangeLog>
