@@ -6,7 +6,7 @@ server:
 
 logging:
   file:
-    name: logfile.log
+    name: logs/logfile.log
 
 spring:
   lifecycle:

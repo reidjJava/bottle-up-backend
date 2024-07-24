@@ -40,8 +40,7 @@ public class UserService {
     public Mono<UserDto> authenticate(SignUpDto signUpDto, String ip, String countryCode) {
         return userRepository.findByTelegramId(signUpDto.telegramId())
                 .flatMap(this::secureLogin)
-                .switchIfEmpty(register(signUpDto, ip, countryCode)
-                        .flatMap(Mono::just))
+                .switchIfEmpty(register(signUpDto, ip, countryCode))
                 .map(userDto -> {
                     userDto.setToken(userAuthProvider.createToken(userDto));
                     return userDto;
@@ -61,37 +60,23 @@ public class UserService {
                     UserDto userDto = userMapper.toUserDto(savedUser);
                     userDto.setToken(userAuthProvider.createToken(userDto));
                     return userDto;
-                })
-                .subscribeOn(Schedulers.parallel());
+                });
     }
 
     public Mono<UserInfo> getUserInfo() {
         return getCurrentUserOrThrow()
                 .flatMap(user -> upgradeRepository.findById(user.getUpgradeId())
-                        .flatMap(upgrade -> userRepository.findUsersInLeagueOrderedByTokenBalance(upgrade.getName())
-                                .collectList()
-                                .map(usersInLeague -> {
-                                    int rank = usersInLeague.stream()
-                                            .map(User::getTelegramId)
-                                            .toList()
-                                            .indexOf(user.getTelegramId()) + 1;
-
-                                    return UserInfo.builder()
-                                            .name(user.getName())
-                                            .login(user.getLogin())
-                                            .telegramId(user.getTelegramId())
-                                            .invitationCode(user.getInvitationCode())
-                                            .tokenBalance(user.getTokenBalance())
-                                            .bottles(user.getBottles())
-                                            .rank(rank)
-                                            .miningSpeed(upgrade.getMiningSpeed())
-                                            .lastClaimTime(Date.from(user.getLastClaimTime().atZone(ZoneId.systemDefault()).toInstant()))
-                                            .league(upgrade.getName())
-                                            .build();
-                                })
-
-                        )
-
+                        .map(upgrade -> UserInfo.builder()
+                                .name(user.getName())
+                                .login(user.getLogin())
+                                .telegramId(user.getTelegramId())
+                                .invitationCode(user.getInvitationCode())
+                                .tokenBalance(user.getTokenBalance())
+                                .bottles(user.getBottles())
+                                .miningSpeed(upgrade.getMiningSpeed())
+                                .lastClaimTime(Date.from(user.getLastClaimTime().atZone(ZoneId.systemDefault()).toInstant()))
+                                .league(upgrade.getName())
+                                .build())
                 )
                 .subscribeOn(Schedulers.boundedElastic())
                 .switchIfEmpty(Mono.error(new WebAppException("User not found or unauthorized", HttpStatus.UNAUTHORIZED)));
