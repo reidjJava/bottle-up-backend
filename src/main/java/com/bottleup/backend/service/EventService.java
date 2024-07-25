@@ -17,6 +17,7 @@ import java.time.LocalDateTime;
 public class EventService {
 
     private final EventRepository eventRepository;
+
     private final EventMapper eventMapper;
 
     public Mono<EventDto> createEvent(Long userId, Long earnId, Duration duration) {

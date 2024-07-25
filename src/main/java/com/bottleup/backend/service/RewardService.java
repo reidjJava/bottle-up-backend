@@ -12,7 +12,6 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import reactor.core.publisher.Mono;
-import reactor.core.scheduler.Schedulers;
 
 import java.time.Duration;
 import java.time.LocalDateTime;
@@ -25,8 +24,11 @@ import java.util.Date;
 public class RewardService {
 
     private final UserService userService;
+
     private final UpgradeRepository upgradeRepository;
+
     private final UserRepository userRepository;
+
     private final RewardProperties rewardProperties;
 
     public Mono<UserInfo> collectReward() {

@@ -42,7 +42,7 @@ public class EarnService {
                                     return switch (taskDto.taskType()) {
                                         case SUBSCRIBE_CHANNEL -> isSubscribed(user, taskDto);
                                         case INVITE_FRIENDS -> inviteFriends(user, taskDto.taskId());
-                                        case FOLLOW_LINK, OPEN_TELEGRAM_BOT -> followLink(user, taskDto);
+                                        case FOLLOW_LINK, OPEN_TELEGRAM_BOT, OPEN_TELEGRAM_CHANNEL -> followLink(user, taskDto);
                                     };
                                 })
                 )
@@ -117,6 +117,7 @@ public class EarnService {
                                     .platform(earn.getPlatform())
                                     .followLink(earn.getFollowLink())
                                     .taskType(earn.getTaskType())
+                                    .category(earn.getCategory())
                                     .build());
                         }))
                 .collectSortedList(Comparator.comparing(EarnDto::id))

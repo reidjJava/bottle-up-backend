@@ -41,4 +41,7 @@ public class Earn {
 
     @Column("task_completion_time")
     private Date taskCompletionTime;
+
+    @Column
+    private String category;
 }

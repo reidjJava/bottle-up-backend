@@ -21,6 +21,7 @@ import java.util.Map;
 public class MetricsService {
 
     private final UserRepository userRepository;
+
     private final UserAuthProvider userAuthProvider;
 
     public Mono<String> collectMetrics() {

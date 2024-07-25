@@ -16,6 +16,7 @@ import reactor.core.scheduler.Schedulers;
 public class LeaderBoardService {
 
     private final UserRepository userRepository;
+
     private final UpgradeRepository upgradeRepository;
 
     public Flux<LeaderBoardDto> getLeaderboard(String league) {

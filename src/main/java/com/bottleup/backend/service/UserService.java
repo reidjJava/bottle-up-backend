@@ -32,9 +32,13 @@ import java.util.List;
 public class UserService {
 
     private final UserRepository userRepository;
+
     private final UpgradeRepository upgradeRepository;
+
     private final UserMapper userMapper;
+
     private final UserAuthProvider userAuthProvider;
+
     private final IUserFacade userFacade;
 
     public Mono<UserDto> authenticate(SignUpDto signUpDto, String ip, String countryCode) {
