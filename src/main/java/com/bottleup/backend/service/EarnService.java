@@ -118,6 +118,7 @@ public class EarnService {
                                     .followLink(earn.getFollowLink())
                                     .taskType(earn.getTaskType())
                                     .category(earn.getCategory())
+                                    .description(earn.getDescription())
                                     .build());
                         }))
                 .collectSortedList(Comparator.comparing(EarnDto::id))

@@ -15,5 +15,6 @@ public record EarnDto(
         String followLink,
         @JsonProperty("is_completed")
         boolean isCompleted,
-        String category
+        String category,
+        String description
 ) { }

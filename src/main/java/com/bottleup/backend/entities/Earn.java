@@ -44,4 +44,7 @@ public class Earn {
 
     @Column
     private String category;
+
+    @Column
+    private String description;
 }
