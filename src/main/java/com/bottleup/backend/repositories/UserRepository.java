@@ -14,7 +14,7 @@ public interface UserRepository extends ReactiveCrudRepository<User, Long> {
     Mono<User> findByTelegramId(String telegramId);
 
     @Query("SELECT * FROM users u JOIN upgrades up ON u.upgrade_id = up.id WHERE up.name = :league ORDER BY u.token_balance DESC LIMIT 100")
-    Flux<User> findTop100ByTokenBalanceAndLeague(String league, Pageable pageable);
+    Flux<User> findTop100ByTokenBalanceAndLeague(String league);
 
     Mono<User> findByInvitationCode(String invitationCode);
 

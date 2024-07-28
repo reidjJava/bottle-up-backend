@@ -5,7 +5,6 @@ import com.bottleup.backend.repositories.UpgradeRepository;
 import com.bottleup.backend.repositories.UserRepository;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.data.domain.PageRequest;
 import org.springframework.stereotype.Service;
 import reactor.core.publisher.Flux;
 import reactor.core.scheduler.Schedulers;
@@ -20,15 +19,19 @@ public class LeaderBoardService {
     private final UpgradeRepository upgradeRepository;
 
     public Flux<LeaderBoardDto> getLeaderboard(String league) {
-        return userRepository.findTop100ByTokenBalanceAndLeague(league, PageRequest.of(0, 100))
+        return userRepository.findTop100ByTokenBalanceAndLeague(league)
                 .subscribeOn(Schedulers.boundedElastic())
-                .flatMap(user -> upgradeRepository.findById(user.getUpgradeId())
-                        .subscribeOn(Schedulers.boundedElastic())
-                        .map(upgrade -> LeaderBoardDto.builder()
-                                .name(user.getName())
-                                .tokenBalance(user.getTokenBalance())
-                                .league(upgrade.getName())
-                                .build())
+                .collectList()
+                .flatMapMany(users -> Flux.fromIterable(users)
+                        .flatMapSequential(user -> upgradeRepository.findById(user.getUpgradeId())
+                                .subscribeOn(Schedulers.boundedElastic())
+                                .map(upgrade -> LeaderBoardDto.builder()
+                                        .name(user.getName())
+                                        .telegramId(user.getTelegramId())
+                                        .tokenBalance(user.getTokenBalance())
+                                        .league(upgrade.getName())
+                                        .build())
+                        )
                 );
     }
 }
