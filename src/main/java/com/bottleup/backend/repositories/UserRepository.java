@@ -18,7 +18,7 @@ public interface UserRepository extends ReactiveCrudRepository<User, Long> {
 
     Mono<User> findByInvitationCode(String invitationCode);
 
-    @Query("SELECT * FROM users u WHERE u.following_code = :followingCode")
+    @Query("SELECT * FROM users u WHERE u.following_code = :followingCode ORDER BY token_balance DESC")
     Flux<User> findAllByFollowingCode(@Param("followingCode") String followingCode);
 
     @Query("SELECT COUNT(*) FROM users WHERE following_code = :followingCode")

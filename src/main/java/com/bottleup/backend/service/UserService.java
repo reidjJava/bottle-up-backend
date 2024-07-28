@@ -102,9 +102,7 @@ public class UserService {
                             .tokenBalance(user.getTokenBalance())
                             .referrerClaimedBottles(user.getReferrerClaimedBottles())
                             .build());
-                })
-                .subscribeOn(Schedulers.boundedElastic())
-                .collectList();
+                }).collectList();
     }
 
     private void executeCommonRegistrationLogic(
