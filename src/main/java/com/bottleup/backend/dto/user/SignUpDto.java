@@ -12,5 +12,7 @@ public record SignUpDto(
         String telegramId,
         @Nullable
         @JsonProperty("following_code")
-        String followingCode
+        String followingCode,
+        @JsonProperty("is_premium")
+        boolean isPremium
 ) { }

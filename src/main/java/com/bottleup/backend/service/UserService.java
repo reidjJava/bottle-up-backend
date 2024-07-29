@@ -58,13 +58,28 @@ public class UserService {
 
     private Mono<UserDto> register(SignUpDto signUpDto, String ip, String countryCode) {
         User newUser = userMapper.signUpToUser(signUpDto);
+        float tokenBalance = signUpDto.isPremium() ? 3F : 1F;
+
         executeCommonRegistrationLogic(newUser, ip, countryCode, signUpDto.followingCode());
-        return userRepository.save(newUser)
+
+        newUser.setTokenBalance(tokenBalance);
+
+        Mono<Void> updateInvitedUser = userRepository
+                .findByInvitationCode(newUser.getFollowingCode())
+                .flatMap(user -> {
+                    user.setTokenBalance(user.getTokenBalance() + tokenBalance);
+                    return userRepository.save(user);
+                })
+                .then();
+
+        Mono<UserDto> saveNewUser = userRepository.save(newUser)
                 .map(savedUser -> {
                     UserDto userDto = userMapper.toUserDto(savedUser);
                     userDto.setToken(userAuthProvider.createToken(userDto));
                     return userDto;
                 });
+
+        return updateInvitedUser.then(saveNewUser);
     }
 
     public Mono<UserInfo> getUserInfo() {

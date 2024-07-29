@@ -55,6 +55,9 @@ public class User {
     @Column("upgrade_id")
     private Long upgradeId;
 
+    @Column
+    private Float ton;
+
     @Column("last_claim_time")
     private LocalDateTime lastClaimTime;
 
