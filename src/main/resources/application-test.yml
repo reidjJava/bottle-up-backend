@@ -32,6 +32,7 @@ cors:
   max-age: 20d
   allowed-hosts:
     test: 'https://bottle-up-frontend-test.vercel.app'
+    wallet: 'https://walletbot.me'
 
 user-flow:
   user-claim: telegramId
@@ -42,6 +43,9 @@ reward:
   reward-percentage: 0.12
   max-hours-for-reward: 4
   third-tier-reward-percentage: 0.03
+  premium-user-token-reward-balance: 3
+  non-premium-user-token-reward-balance: 1
+  ton-reward: 0.001
 
 telegram:
   bot-token: '7147459873:AAFgQRlwTOphmtJuVlOz2F1YIm1dvM6q660'

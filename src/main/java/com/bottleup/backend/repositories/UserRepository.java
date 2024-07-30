@@ -32,6 +32,9 @@ public interface UserRepository extends ReactiveCrudRepository<User, Long> {
     @Query("SELECT COALESCE(SUM(u.token_balance), 0) FROM users u")
     Mono<Long> getTotalTokenBalance();
 
+    @Query("SELECT COALESCE(SUM(u.ton), 0) FROM users u")
+    Mono<Long> getTotalTonBalance();
+
     @Query("INSERT INTO user_complete_earns (user_id, earn_id) VALUES (:userId, :earnId)")
     Mono<Void> insertUserCompleteEarn(@Param("userId") Long userId, @Param("earnId") Long earnId);
 

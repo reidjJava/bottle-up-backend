@@ -1,6 +1,6 @@
 package com.bottleup.backend.configs;
 
-import com.bottleup.backend.configs.properties.CorsProperties;
+import com.bottleup.backend.properties.CorsProperties;
 import lombok.RequiredArgsConstructor;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;

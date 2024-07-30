@@ -1,4 +1,4 @@
-package com.bottleup.backend.configs.properties;
+package com.bottleup.backend.properties;
 
 import lombok.AllArgsConstructor;
 import lombok.Data;

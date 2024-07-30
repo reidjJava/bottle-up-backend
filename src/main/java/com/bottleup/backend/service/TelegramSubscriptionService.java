@@ -1,6 +1,6 @@
 package com.bottleup.backend.service;
 
-import com.bottleup.backend.configs.properties.TelegramProperties;
+import com.bottleup.backend.properties.TelegramProperties;
 import com.bottleup.backend.entities.User;
 import com.bottleup.backend.exception.WebAppException;
 import com.fasterxml.jackson.databind.JsonNode;

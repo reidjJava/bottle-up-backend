@@ -23,5 +23,6 @@ public record UserInfo(
         @JsonProperty("last_claim_time")
         Date lastClaimTime,
         @JsonProperty("mining_speed")
-        Float miningSpeed
+        Float miningSpeed,
+        Float ton
 ) { }

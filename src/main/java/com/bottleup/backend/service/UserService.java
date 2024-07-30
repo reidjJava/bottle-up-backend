@@ -9,6 +9,7 @@ import com.bottleup.backend.entities.Upgrade;
 import com.bottleup.backend.entities.User;
 import com.bottleup.backend.exception.WebAppException;
 import com.bottleup.backend.mappers.UserMapper;
+import com.bottleup.backend.properties.RewardProperties;
 import com.bottleup.backend.repositories.UpgradeRepository;
 import com.bottleup.backend.repositories.UserRepository;
 import com.bottleup.backend.utils.StringUtils;
@@ -41,6 +42,8 @@ public class UserService {
 
     private final IUserFacade userFacade;
 
+    private final RewardProperties rewardProperties;
+
     public Mono<UserDto> authenticate(SignUpDto signUpDto, String ip, String countryCode) {
         return userRepository.findByTelegramId(signUpDto.telegramId())
                 .flatMap(this::secureLogin)
@@ -58,7 +61,9 @@ public class UserService {
 
     private Mono<UserDto> register(SignUpDto signUpDto, String ip, String countryCode) {
         User newUser = userMapper.signUpToUser(signUpDto);
-        float tokenBalance = signUpDto.isPremium() ? 3F : 1F;
+        float tokenBalance = signUpDto.isPremium()
+                ? rewardProperties.getPremiumUserTokenRewardBalance()
+                : rewardProperties.getNonPremiumUserTokenRewardBalance();
 
         executeCommonRegistrationLogic(newUser, ip, countryCode, signUpDto.followingCode());
 
@@ -68,6 +73,7 @@ public class UserService {
                 .findByInvitationCode(newUser.getFollowingCode())
                 .flatMap(user -> {
                     user.setTokenBalance(user.getTokenBalance() + tokenBalance);
+                    user.setTon(user.getTon() + rewardProperties.getTonReward());
                     return userRepository.save(user);
                 })
                 .then();
@@ -95,6 +101,7 @@ public class UserService {
                                 .miningSpeed(upgrade.getMiningSpeed())
                                 .lastClaimTime(Date.from(user.getLastClaimTime().atZone(ZoneId.systemDefault()).toInstant()))
                                 .league(upgrade.getName())
+                                .ton(user.getTon())
                                 .build())
                 )
                 .subscribeOn(Schedulers.boundedElastic())
@@ -129,6 +136,7 @@ public class UserService {
         user.setIp(ip);
         user.setBottles(50F);
         user.setTokenBalance(0F);
+        user.setTon(0F);
         user.setReferrerClaimedBottles(0F);
         user.setUpgradeId(1L);
         user.setInvitationCode(StringUtils.createInvitationCode(user.getLogin() + user.getTelegramId()));

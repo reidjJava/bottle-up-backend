@@ -1,6 +1,6 @@
 package com.bottleup.backend.service;
 
-import com.bottleup.backend.configs.properties.RewardProperties;
+import com.bottleup.backend.properties.RewardProperties;
 import com.bottleup.backend.dto.user.UserInfo;
 import com.bottleup.backend.entities.Upgrade;
 import com.bottleup.backend.entities.User;
