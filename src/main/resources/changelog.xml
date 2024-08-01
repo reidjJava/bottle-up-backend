@@ -23,4 +23,5 @@
     <include file="/db/changelog/changelog-v1.0.15-cumulative.xml"/>
     <include file="/db/changelog/changelog-v1.0.16-cumulative.xml"/>
     <include file="/db/changelog/changelog-v1.0.17-cumulative.xml"/>
+    <include file="/db/changelog/changelog-v1.0.18-cumulative.xml"/>
 </databaseChangeLog>

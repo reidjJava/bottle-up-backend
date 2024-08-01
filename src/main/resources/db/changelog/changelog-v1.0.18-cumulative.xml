@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<databaseChangeLog
+        xmlns="http://www.liquibase.org/xml/ns/dbchangelog"
+        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+        xsi:schemaLocation="http://www.liquibase.org/xml/ns/dbchangelog
+        http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-3.8.xsd">
+
+    <changeSet id="2024-08-01-01" author="reidjJava@gmail.com">
+        <addColumn tableName="earns">
+            <column name="priority" type="BIGINT"/>
+        </addColumn>
+
+        <createIndex indexName="priority_index_earn" tableName="earns">
+            <column name="priority"/>
+        </createIndex>
+    </changeSet>
+
+</databaseChangeLog>

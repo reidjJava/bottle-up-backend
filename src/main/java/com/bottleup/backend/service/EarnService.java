@@ -43,6 +43,7 @@ public class EarnService {
                                         case SUBSCRIBE_CHANNEL -> isSubscribed(user, taskDto);
                                         case INVITE_FRIENDS -> inviteFriends(user, taskDto.taskId());
                                         case FOLLOW_LINK, OPEN_TELEGRAM_BOT, OPEN_TELEGRAM_CHANNEL -> followLink(user, taskDto);
+                                        case WATCH_ADS -> null;
                                     };
                                 })
                 )
@@ -106,7 +107,7 @@ public class EarnService {
 
     public Mono<List<EarnDto>> earnList() {
         return userService.getCurrentUserOrThrow()
-                .flatMapMany(user -> earnRepository.findAll()
+                .flatMapMany(user -> earnRepository.findAllOrderByPriorityDesc()
                         .flatMap(earn -> {
                             Mono<Boolean> isCompletedMono = userRepository.isTaskCompletedByUser(user.getId(), earn.getId());
                             return isCompletedMono.map(isCompleted -> EarnDto.builder()
@@ -121,7 +122,7 @@ public class EarnService {
                                     .description(earn.getDescription())
                                     .build());
                         }))
-                .collectSortedList(Comparator.comparing(EarnDto::id))
+                .collectList()
                 .subscribeOn(Schedulers.boundedElastic());
     }
 }

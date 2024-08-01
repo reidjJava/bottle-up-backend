@@ -47,4 +47,7 @@ public class Earn {
 
     @Column
     private String description;
+
+    @Column
+    private Long priority;
 }

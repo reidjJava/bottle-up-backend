@@ -57,8 +57,6 @@ public class UserAuthProvider {
             jwtCreator.withIssuer(dto.getLogin());
         }
 
-//        return Mono.fromCallable(() -> jwtCreator.sign(signingAlgorithm));
-
         return jwtCreator.sign(signingAlgorithm);
     }
 
