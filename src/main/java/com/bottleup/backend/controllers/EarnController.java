@@ -21,6 +21,7 @@ import java.util.List;
 public class EarnController {
 
     private final EarnService earnService;
+
     private final EventService eventService;
 
     @PostMapping("/check_task")
@@ -40,7 +41,7 @@ public class EarnController {
 
     @GetMapping("/check_event_done")
     public Mono<Boolean> checkEventDone(@RequestParam(name="user_id") Long userId, @RequestParam(name="earn_id") Long earnId) {
-        return eventService.checkEventDone(userId, earnId);
+        return eventService.isEventCompleted(userId, earnId);
     }
 }
 

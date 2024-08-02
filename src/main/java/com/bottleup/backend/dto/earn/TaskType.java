@@ -6,4 +6,5 @@ public enum TaskType {
     INVITE_FRIENDS,
     OPEN_TELEGRAM_BOT,
     OPEN_TELEGRAM_CHANNEL,
+    WATCH_ADS,
 }
