@@ -16,7 +16,6 @@
             </column>
         </createTable>
 
-        <!-- Заполняем временную таблицу данными из users.complete_earns -->
         <sql>
             INSERT INTO user_complete_earns_temp (user_id, earn_id)
             SELECT u.id, earn_id::BIGINT
@@ -25,13 +24,11 @@
             WHERE complete_earns IS NOT NULL AND complete_earns != '';
         </sql>
 
-        <!-- Переносим данные из временной таблицы в основную таблицу -->
         <sql>
             INSERT INTO user_complete_earns (user_id, earn_id)
             SELECT user_id, earn_id FROM user_complete_earns_temp;
         </sql>
 
-        <!-- Удаляем временную таблицу -->
         <dropTable tableName="user_complete_earns_temp"/>
     </changeSet>
 </databaseChangeLog>

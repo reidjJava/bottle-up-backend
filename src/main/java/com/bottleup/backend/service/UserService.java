@@ -55,8 +55,13 @@ public class UserService {
     }
 
     private Mono<UserDto> secureLogin(User existingUser) {
-        return Mono.just(userMapper.toUserDto(existingUser))
-                .doOnNext(userDto -> log.warn("User logged in with IP: {}", existingUser.getIp()));
+        return Mono.just(existingUser)
+                .flatMap(user -> {
+                    user.setLastEnter(System.currentTimeMillis() / 10000);
+                    return userRepository.save(user);
+                })
+                .doOnNext(userDto -> log.warn("User logged in with IP: {}", existingUser.getIp()))
+                .map(userMapper::toUserDto);
     }
 
     private Mono<UserDto> register(SignUpDto signUpDto, String ip, String countryCode) {
@@ -169,5 +174,9 @@ public class UserService {
 
     public Flux<UserInfo> getAllUsers() {
         return userRepository.findAll().map(user -> UserInfo.builder().telegramId(user.getTelegramId()).build());
+    }
+
+    public Mono<User> saveUser(User user) {
+        return userRepository.save(user);
     }
 }
