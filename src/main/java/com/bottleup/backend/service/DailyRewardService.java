@@ -16,7 +16,7 @@ public class DailyRewardService {
 
     private final DailyRewardRepository dailyRewardRepository;
 
-    public Mono<UserInfo> claimDailyReward() {
+    public Mono<UserInfo> claimDailyReward(boolean withAd) {
         long now = System.currentTimeMillis();
 
         return userService.getCurrentUserOrThrow()
@@ -25,13 +25,14 @@ public class DailyRewardService {
                         user.setRewardStreak(0);
                     }
 
-                    if (now - user.getDailyClaimTimestamp() * 10000 > 14 * 60 * 60 * 1000) {
+                    if (now - user.getDailyClaimTimestamp() * 10000 > 22 * 60 * 60 * 1000) {
                         user.setDailyClaimTimestamp(now / 10000);
                         user.setRewardStreak(user.getRewardStreak() + 1);
 
                         return dailyRewardRepository.findById(user.getRewardStreak().longValue())
                                 .flatMap(dailyReward -> {
-                                    user.setTokenBalance(user.getTokenBalance() + dailyReward.getReward());
+                                    int rewardMultiplier = withAd ? 2 : 1;
+                                    user.setTokenBalance(user.getTokenBalance() + dailyReward.getReward() * rewardMultiplier);
                                     user.setLastEnter(now / 10000);
                                     return userService.saveUser(user)
                                             .then(userService.getUserInfo());

@@ -28,7 +28,7 @@ public class AdvertisingService {
         return userService.getCurrentUserOrThrow()
                 .flatMap(user -> eventService.createOrUpdateEvent(user.getId(), taskDto.taskId(), Duration.ofMinutes(5))
                         .flatMap(event -> {
-                            user.setTokenBalance(user.getTokenBalance() + 1);
+                            user.setTokenBalance(user.getTokenBalance() + 2);
                             return userRepository.save(user)
                                     .then(userService.getUserInfo());
                         }));

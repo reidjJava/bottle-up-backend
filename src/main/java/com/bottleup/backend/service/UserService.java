@@ -94,6 +94,7 @@ public class UserService {
     }
 
     public Mono<UserInfo> getUserInfo() {
+        long now = System.currentTimeMillis();
         return getCurrentUserOrThrow()
                 .flatMap(user -> upgradeRepository.findById(user.getUpgradeId())
                         .map(upgrade -> UserInfo.builder()
@@ -107,6 +108,8 @@ public class UserService {
                                 .lastClaimTime(Date.from(user.getLastClaimTime().atZone(ZoneId.systemDefault()).toInstant()))
                                 .league(upgrade.getName())
                                 .ton(user.getTon())
+                                .rewardStreak(user.getRewardStreak())
+                                .isDailyClaimReward(now - user.getDailyClaimTimestamp() * 10000 > 14 * 60 * 60 * 1000)
                                 .build())
                 )
                 .subscribeOn(Schedulers.boundedElastic())
@@ -142,6 +145,8 @@ public class UserService {
         user.setBottles(50F);
         user.setTokenBalance(0F);
         user.setTon(0F);
+        user.setRewardStreak(0);
+        user.setDailyClaimTimestamp(0L);
         user.setReferrerClaimedBottles(0F);
         user.setUpgradeId(1L);
         user.setInvitationCode(StringUtils.createInvitationCode(user.getLogin() + user.getTelegramId()));

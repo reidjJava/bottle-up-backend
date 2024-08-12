@@ -2,6 +2,7 @@ package com.bottleup.backend.dto.user;
 
 import com.fasterxml.jackson.annotation.JsonProperty;
 import lombok.Builder;
+import org.springframework.data.relational.core.mapping.Column;
 
 import java.util.Date;
 
@@ -24,5 +25,9 @@ public record UserInfo(
         Date lastClaimTime,
         @JsonProperty("mining_speed")
         Float miningSpeed,
-        Float ton
+        Float ton,
+        @JsonProperty("reward_streak")
+        Integer rewardStreak,
+        @JsonProperty("is_daily_claim_reward")
+        Boolean isDailyClaimReward
 ) { }

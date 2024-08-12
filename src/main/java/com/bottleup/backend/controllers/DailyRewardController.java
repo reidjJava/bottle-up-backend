@@ -20,8 +20,13 @@ public class DailyRewardController {
     private final DailyRewardRepository dailyRewardRepository;
 
     @PostMapping("/claim_reward")
-    public Mono<UserInfo> claimDailyReward() {
-        return dailyRewardService.claimDailyReward();
+    public Mono<UserInfo> claimDailyRewardWithoutAd() {
+        return dailyRewardService.claimDailyReward(false);
+    }
+
+    @PostMapping("/claim_reward_with_ad")
+    public Mono<UserInfo> claimDailyRewardWithAd() {
+        return dailyRewardService.claimDailyReward(true);
     }
 
     @GetMapping("/list")
