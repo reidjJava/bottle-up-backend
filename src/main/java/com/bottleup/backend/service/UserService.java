@@ -55,9 +55,13 @@ public class UserService {
     }
 
     private Mono<UserDto> secureLogin(User existingUser) {
+        long now = System.currentTimeMillis();
         return Mono.just(existingUser)
                 .flatMap(user -> {
-                    user.setLastEnter(System.currentTimeMillis() / 10000);
+                    user.setLastEnter(System.currentTimeMillis());
+                    if ((user.getRewardStreak() > 0 && now - user.getLastEnter() > 24 * 60 * 60 * 1000) || user.getRewardStreak() > 7) {
+                        user.setRewardStreak(0);
+                    }
                     return userRepository.save(user);
                 })
                 .doOnNext(userDto -> log.warn("User logged in with IP: {}", existingUser.getIp()))
@@ -109,7 +113,7 @@ public class UserService {
                                 .league(upgrade.getName())
                                 .ton(user.getTon())
                                 .rewardStreak(user.getRewardStreak())
-                                .isDailyClaimReward(now - user.getDailyClaimTimestamp() * 10000 > 14 * 60 * 60 * 1000)
+                                .isDailyClaimReward(now - user.getDailyClaimTimestamp() > 22 * 60 * 60 * 1000)
                                 .build())
                 )
                 .subscribeOn(Schedulers.boundedElastic())

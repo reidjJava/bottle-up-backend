@@ -21,19 +21,16 @@ public class DailyRewardService {
 
         return userService.getCurrentUserOrThrow()
                 .flatMap(user -> {
-                    if ((user.getRewardStreak() > 0 && now - user.getLastEnter() > 24 * 60 * 60 * 1000) || user.getRewardStreak() > 7) {
-                        user.setRewardStreak(0);
-                    }
-
-                    if (now - user.getDailyClaimTimestamp() * 10000 > 22 * 60 * 60 * 1000) {
-                        user.setDailyClaimTimestamp(now / 10000);
+                    if (now - user.getDailyClaimTimestamp() > 22 * 60 * 60 * 1000) {
+                        user.setDailyClaimTimestamp(now);
                         user.setRewardStreak(user.getRewardStreak() + 1);
+                        user.setLastEnter(now);
 
                         return dailyRewardRepository.findById(user.getRewardStreak().longValue())
                                 .flatMap(dailyReward -> {
                                     int rewardMultiplier = withAd ? 2 : 1;
                                     user.setTokenBalance(user.getTokenBalance() + dailyReward.getReward() * rewardMultiplier);
-                                    user.setLastEnter(now / 10000);
+                                    user.setLastEnter(now);
                                     return userService.saveUser(user)
                                             .then(userService.getUserInfo());
                                 });
