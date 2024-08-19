@@ -43,43 +43,10 @@ public class EventService {
                 );
     }
 
-    public Mono<EventDto> createOrUpdateEvent(Long userId, Long earnId, Duration duration) {
-        return eventRepository.findByUserIdAndEarnId(userId, earnId)
-                .subscribeOn(Schedulers.boundedElastic())
-                .flatMap(existingEvent -> {
-                    existingEvent.setCreatedTime(LocalDateTime.now());
-                    existingEvent.setCompletionTime(LocalDateTime.now().plus(duration));
-                    return eventRepository.save(existingEvent)
-                            .subscribeOn(Schedulers.boundedElastic())
-                            .map(savedEvent -> eventMapper.toEventDto(existingEvent));
-                })
-                .switchIfEmpty(
-                        Mono.defer(() -> {
-                            EventDto newEventDto = EventDto.builder()
-                                    .userId(userId)
-                                    .earnId(earnId)
-                                    .createdTime(LocalDateTime.now())
-                                    .completionTime(LocalDateTime.now().plus(duration))
-                                    .build();
-                            Event newEvent = eventMapper.toEvent(newEventDto);
-                            return eventRepository.save(newEvent)
-                                    .subscribeOn(Schedulers.boundedElastic())
-                                    .map(savedEvent -> newEventDto);
-                        })
-                );
-    }
-
     public Mono<Boolean> isEventCompleted(Long userId, Long earnId) {
         return eventRepository.findByUserIdAndEarnId(userId, earnId)
                 .subscribeOn(Schedulers.boundedElastic())
                 .flatMap(event -> Mono.just(event.getCompletionTime().isBefore(LocalDateTime.now())))
                 .switchIfEmpty(Mono.just(false));
-    }
-
-    public Mono<Boolean> isEventCompletedOrDefaultTrue(Long userId, Long earnId) {
-        return eventRepository.findByUserIdAndEarnId(userId, earnId)
-                .subscribeOn(Schedulers.boundedElastic())
-                .flatMap(event -> Mono.just(event.getCompletionTime().isBefore(LocalDateTime.now())))
-                .switchIfEmpty(Mono.just(true));
     }
 }
